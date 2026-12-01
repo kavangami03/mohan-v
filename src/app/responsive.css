@@ -1,0 +1,177 @@
+/* Desktop-first overrides in the 16 fixed kavan breakpoints. Type and spacing are fluid, so only layout changes live here. */
+
+/* Portrait screens get the tall single archway instead of the five-bay pavilion */
+@media (max-aspect-ratio: 4/5) {
+  .hero-sun {
+    top: 33svh;
+    width: min(82vw, 47svh);
+  }
+  .hero-names {
+    top: 33svh;
+    width: min(76vw, 45svh);
+  }
+  .hero-palace,
+  .hero-reflect {
+    width: min(150vw, 84svh);
+  }
+  .hero-arch.wide {
+    display: none;
+  }
+  .hero-arch.tall,
+  .hero-floor {
+    display: block;
+  }
+  .hero-toran {
+    top: 11vw;
+    width: 64vw;
+  }
+  .hero-mala {
+    top: 50vw;
+    width: 6.4vw;
+  }
+  .hero-mala.a {
+    margin-left: -41vw;
+  }
+  .hero-mala.b {
+    margin-left: 34.6vw;
+  }
+  .hero-peacock {
+    width: 27vw;
+    bottom: 30px;
+  }
+  .hero-peacock.l {
+    margin-left: -50vw;
+  }
+  .hero-peacock.r {
+    margin-left: 23vw;
+  }
+}
+
+@media (max-width: 1199px) {
+  .day-head {
+    top: 4.5rem;
+  }
+}
+
+@media (max-width: 991px) {
+  .day-grid,
+  .venues-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .day-head {
+    position: relative;
+    top: 0;
+  }
+  .day-list,
+  .venue-col {
+    width: 100%;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+  .map {
+    width: 100%;
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .couple-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .jh {
+    width: min(84%, 22rem);
+  }
+  .knot {
+    position: static;
+    order: 1;
+    translate: none;
+    margin: 0 auto;
+    width: 9.5rem;
+  }
+  .couple-one.bride {
+    order: 2;
+  }
+  .family-grid,
+  .rsvp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sg-lamp:nth-child(n + 6) {
+    display: none;
+  }
+  .gate-lamp {
+    display: none;
+  }
+}
+
+@media (max-width: 575px) {
+  .ev {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    justify-items: center;
+  }
+  .ev-emblem {
+    width: 7rem;
+    margin-bottom: -2.4rem;
+    z-index: 1;
+  }
+  .ev-card {
+    width: 100%;
+    padding-top: 3.4rem;
+    text-align: center;
+  }
+  .ev-venue {
+    text-align: left;
+  }
+  .ev-meta {
+    justify-content: center;
+  }
+  .day-thread {
+    left: 50%;
+  }
+  .count-cells {
+    gap: 0.4rem;
+  }
+  .day-deco.parrot {
+    display: none;
+  }
+  .sg-floor .sg-dancer:first-child,
+  .sg-floor .sg-dancer:last-child {
+    width: 17vw;
+  }
+  .sg-floor .sg-dancer {
+    width: 21vw;
+  }
+  .sg-floor .sg-dancer.big {
+    width: 27vw;
+  }
+  .sg-floor .sg-dancer:nth-child(4) {
+    display: none;
+  }
+  .end-ele {
+    width: 38vw;
+    left: -3%;
+  }
+}
+
+@media (max-width: 389px) {
+  .dock a {
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (max-width: 374px) {
+  .gate-langs {
+    gap: 0.6rem;
+  }
+  .lang-btn {
+    width: 8.1rem;
+  }
+  .count-cell {
+    min-height: 7.6rem;
+  }
+  .dock a {
+    padding-inline: 0.42rem;
+  }
+}

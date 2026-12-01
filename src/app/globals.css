@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+/* Design tokens: one Rajasthani palette shared with art/lib.mjs */
+@theme static {
+  --color-canvas: #fdf4e0;
+  --color-surface: #f8dcc8;
+  --color-ink: #2a0910;
+  --color-copy: #4d0c1a;
+  --color-line: #d8a03c;
+  --color-primary: #a51c2a;
+  --color-on-primary: #fff8e8;
+  --color-ring: #a51c2a;
+
+  --breakpoint-*: initial;
+}
+
+:root {
+  --c-maroon-9: #2f0710;
+  --c-maroon: #4d0c1a;
+  --c-maroon-l: #6f1423;
+  --c-sindoor: #a51c2a;
+  --c-red: #c62f2d;
+  --c-kesar: #e0671c;
+  --c-marigold: #f29d1b;
+  --c-haldi: #f8c544;
+  --c-gold: #d8a03c;
+  --c-gold-l: #f3d98f;
+  --c-gold-d: #99671b;
+  --c-pink-l: #f8dcc8;
+  --c-pink: #eeb39a;
+  --c-pink-d: #c06e58;
+  --c-teal: #0f7076;
+  --c-teal-d: #084a52;
+  --c-teal-dd: #053038;
+  --c-teal-l: #5cb3ac;
+  --c-indigo: #232c72;
+  --c-indigo-d: #131849;
+  --c-green: #4f7030;
+  --c-green-d: #2c4520;
+  --c-green-l: #93b257;
+  --c-khadi: #fdf4e0;
+  --c-khadi-2: #f3e0b6;
+  --c-ink: #2a0910;
+
+  --f-display: var(--font-display-src), "Nirmala UI", serif;
+  --f-body: var(--font-sans-src), "Nirmala UI", Georgia, serif;
+
+  --t-hero: clamp(3rem, 2.35rem + 3.25vw, 6.25rem); /* 48 → 100 */
+  --t-h2: clamp(2.125rem, 1.75rem + 1.9vw, 4rem); /* 34 → 64 */
+  --t-h3: clamp(1.5rem, 1.35rem + 0.75vw, 2.25rem); /* 24 → 36 */
+  --t-lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.5rem); /* 18 → 24 */
+  --t-body: clamp(1.0625rem, 1.03rem + 0.19vw, 1.25rem); /* 17 → 20 */
+  --t-small: clamp(1rem, 0.98rem + 0.1vw, 1.125rem); /* 16 → 18 */
+  --s-sec: clamp(5rem, 4rem + 5vw, 10rem);
+  --gutter: clamp(1rem, 0.7rem + 1.5vw, 2.5rem);
+  --site: 80rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    color-scheme: light;
+    background: var(--c-maroon);
+  }
+  html[data-gate="closed"] {
+    overflow: hidden;
+  }
+  body {
+    min-width: 320px;
+    overflow-x: clip;
+    background: var(--c-khadi);
+    color: var(--c-ink);
+    font-family: var(--f-body);
+    font-size: var(--t-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--f-display);
+    font-weight: 400;
+    line-height: 1.2;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  p,
+  li,
+  blockquote,
+  figcaption {
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+  img {
+    display: block;
+    max-width: none;
+    user-select: none;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  ol,
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  em,
+  i {
+    font-style: normal;
+  }
+  :focus-visible {
+    outline: 3px solid var(--c-haldi);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--c-haldi);
+    color: var(--c-ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
