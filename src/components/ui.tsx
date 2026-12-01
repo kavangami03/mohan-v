@@ -9,6 +9,7 @@ import {
   type RefObject,
 } from "react";
 import { gsap, mq, ScrollTrigger, SplitText } from "@/lib/gsap";
+import sizes from "@/lib/art-sizes.json";
 import { useLazyGSAP } from "@/lib/lazy-motion";
 
 /** Decorative illustration from /public/art. SVG needs no image optimiser. */
@@ -27,8 +28,12 @@ export function Art({
   w?: number;
   h?: number;
 }) {
+  const pair = (sizes as Record<string, number[]>)[name];
   return (
     <img
+      srcSet={pair ? `/art/${name}-sm.webp ${pair[0]}w, /art/${name}.webp ${pair[1]}w` : undefined}
+      sizes={pair ? "(max-width: 767px) 100px, 2000px" : undefined}
+      fetchPriority={eager ? "low" : undefined}
       src={`/art/${name}.${name.startsWith("mandala") ? "svg" : "webp"}`}
       alt=""
       aria-hidden="true"

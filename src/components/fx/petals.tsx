@@ -76,35 +76,46 @@ export function Petals() {
       });
 
     const burst = () => {
-      const n = w < 768 ? 60 : 110;
+      const n = w < 768 ? 44 : 110;
       for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2;
         const v = 2 + Math.random() * 9;
         add(w / 2, h * 0.42, Math.cos(a) * v, Math.sin(a) * v - 2);
       }
+      wake();
     };
     window.addEventListener("invite:burst", burst);
     window.addEventListener("resize", resize);
 
+    // The frame loop only exists while petals are in the air, and never reads layout
+    const ambient = w >= 768;
+    let nearTop = true;
+    let awake = false;
     let spawn = 0;
-    let dirty = false;
+    const wake = () => {
+      if (awake) return;
+      awake = true;
+      canvas.hidden = false;
+      gsap.ticker.add(tick);
+    };
+    const sleep = () => {
+      awake = false;
+      canvas.hidden = true;
+      gsap.ticker.remove(tick);
+    };
+    const onScroll = () => {
+      nearTop = window.scrollY < h * 1.1;
+      if (ambient && nearTop) wake();
+    };
     const tick = (_t: number, delta: number) => {
       const k = Math.min(delta / 16.7, 2.5);
-      const closed = document.documentElement.dataset.gate !== undefined;
-      const max = document.documentElement.scrollHeight - h;
-      const near = window.scrollY < h * 1.1 || window.scrollY > max - h * 0.6;
       spawn += k;
-      if (!closed && near && w >= 768 && spawn > 18 && petals.length < (w < 768 ? 90 : 150)) {
+      if (ambient && nearTop && spawn > 18 && document.documentElement.dataset.gate === undefined) {
         spawn = 0;
         add(Math.random() * w, -20, (Math.random() - 0.5) * 0.8, 0.8 + Math.random());
       }
-      if (!petals.length && !dirty) {
-        canvas.hidden = true;
-        return;
-      }
-      canvas.hidden = false;
       ctx.clearRect(0, 0, w, h);
-      dirty = petals.length > 0;
+      if (!petals.length && !(ambient && nearTop)) return sleep();
       for (let i = petals.length - 1; i >= 0; i--) {
         const p = petals[i];
         p.vx *= 1 - 0.02 * k;
@@ -125,8 +136,11 @@ export function Petals() {
         ctx.restore();
       }
     };
-    gsap.ticker.add(tick);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    if (ambient) wake();
+    else canvas.hidden = true;
     return () => {
+      window.removeEventListener("scroll", onScroll);
       gsap.ticker.remove(tick);
       window.removeEventListener("invite:burst", burst);
       window.removeEventListener("resize", resize);

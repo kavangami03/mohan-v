@@ -80,6 +80,13 @@
 }
 
 @media (max-width: 767px) {
+  .gate-door.l,
+  .gate-door-face {
+    background-image: url("/art/gate-door-sm.webp");
+  }
+  .hero-arch.tall {
+    background-image: url("/art/hero-arch-tall-sm.webp");
+  }
   .couple-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;

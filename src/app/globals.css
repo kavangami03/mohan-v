@@ -67,6 +67,11 @@
   html[data-gate] {
     overflow: hidden;
   }
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
   body {
     min-width: 320px;
     overflow-x: clip;

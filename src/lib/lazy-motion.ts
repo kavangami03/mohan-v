@@ -51,15 +51,15 @@ export function useLazyGSAP(fn: () => void, scope: RefObject<Element | null>) {
   );
 }
 
-/** Toggles class "off" so CSS loops pause while the section is out of view */
-export function pauseOffscreen(el: Element, onToggle?: (active: boolean) => void) {
-  return ScrollTrigger.create({
+/** Class "off" removes every loop, layer and repaint of a section while it is out of view */
+export function pauseOffscreen(el: Element) {
+  const st = ScrollTrigger.create({
     trigger: el,
-    start: "top bottom+=10%",
-    end: "bottom top-=10%",
-    onToggle: (s) => {
-      el.classList.toggle("off", !s.isActive);
-      onToggle?.(s.isActive);
-    },
+    start: "top bottom+=15%",
+    end: "bottom top-=15%",
+    onToggle: (self) => el.classList.toggle("off", !self.isActive),
+    onRefresh: (self) => el.classList.toggle("off", !self.isActive),
   });
+  el.classList.toggle("off", !st.isActive);
+  return st;
 }

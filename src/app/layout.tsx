@@ -36,7 +36,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={fontVariables} data-gate="closed" suppressHydrationWarning>
       <head>
-        <link rel="preload" as="image" href="/art/gate-door.webp" fetchPriority="high" />
+        <link
+          rel="preload"
+          as="image"
+          href="/art/gate-door.webp"
+          media="(min-width: 768px)"
+          fetchPriority="high"
+        />
+        <link
+          rel="preload"
+          as="image"
+          href="/art/gate-door-sm.webp"
+          media="(max-width: 767px)"
+          fetchPriority="high"
+        />
       </head>
       <body>
         <noscript>

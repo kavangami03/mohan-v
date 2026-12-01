@@ -58,6 +58,14 @@ for (const file of fs.readdirSync(src).filter((f) => f.endsWith(".svg"))) {
     .webp(pattern ? { lossless: true } : { quality: 84, alphaQuality: 90, effort: 6 })
     .toBuffer();
   fs.writeFileSync(path.join(dir, `${name}.webp`), out);
+  // phones decode a lighter copy
+  if (width >= 600 && !pattern) {
+    const sm = await sharp(out)
+      .resize({ width: Math.round(width * 0.6) })
+      .webp({ quality: 80, alphaQuality: 88, effort: 6 })
+      .toBuffer();
+    fs.writeFileSync(path.join(dir, `${name}-sm.webp`), sm);
+  }
   if (SOFT[name]) {
     const soft = Buffer.from(
       String(svg)
@@ -72,4 +80,18 @@ for (const file of fs.readdirSync(src).filter((f) => f.endsWith(".svg"))) {
   total += out.length;
   console.log(name.padEnd(18), String(width).padStart(5), (out.length / 1024).toFixed(1) + " KB");
 }
+/** Generated list: which pictures have a light phone copy, and at what width */
+const small = fs.readdirSync(dir).filter((f) => f.endsWith("-sm.webp"));
+const table = {};
+for (const f of small) {
+  const base = f.replace("-sm.webp", "");
+  table[base] = [
+    (await sharp(path.join(dir, f)).metadata()).width,
+    (await sharp(path.join(dir, `${base}.webp`)).metadata()).width,
+  ];
+}
+fs.writeFileSync(
+  path.join(here, "..", "src", "lib", "art-sizes.json"),
+  JSON.stringify(table, null, 2) + String.fromCharCode(10),
+);
 console.log("webp total", (total / 1024).toFixed(0), "KB");

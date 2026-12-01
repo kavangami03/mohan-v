@@ -179,7 +179,7 @@ function SangeetNight({ ev }: { ev: WeddingEvent }) {
     });
   }, root);
   return (
-    <section ref={root} className="sec sg" aria-labelledby="sg-t">
+    <section ref={root} className="sec sg off" aria-labelledby="sg-t">
       <div className="sg-sky" aria-hidden="true">
         <i className="sg-stars a" />
         <i className="sg-stars b" />
@@ -258,7 +258,7 @@ function BaraatWalk({ ev }: { ev: WeddingEvent }) {
     });
   }, root);
   return (
-    <section ref={root} className="bw" aria-labelledby="bw-t">
+    <section ref={root} className="bw off" aria-labelledby="bw-t">
       <div className="bw-sticky">
         <div className="bw-sun" aria-hidden="true">
           <Art name="sun-disc" w={400} h={400} />
@@ -288,37 +288,45 @@ function BaraatWalk({ ev }: { ev: WeddingEvent }) {
   );
 }
 
-export function Programme() {
+const [, DAY2, DAY3] = wedding.days;
+const SANGEET = DAY2?.events.find((e) => e.emblem === "sangeet");
+const BARAAT = DAY3?.events.find((e) => e.emblem === "baraat");
+
+function ProgrammeHead() {
   const { t } = useInvite();
-  const [, d2, d3] = wedding.days;
-  const sangeet = d2?.events.find((e) => e.emblem === "sangeet");
-  const baraat = d3?.events.find((e) => e.emblem === "baraat");
   return (
-    <div id="programme">
-      <Section className="prog-head">
-        <Heading title={t(ui.programme)} sub={t(ui.programmeSub)} />
-      </Section>
-      {wedding.days.map((day, i) => (
-        <div key={day.id}>
-          {day === d3 && baraat ? <BaraatWalk ev={baraat} /> : null}
-          <Day
-            day={day}
-            index={i}
-            events={day === d2 ? day.events.filter((e) => e !== sangeet) : day.events}
-          >
-            {day.theme === "mehndi" ? (
-              <Art name="parrot" className="day-deco parrot" w={200} h={260} />
-            ) : null}
-            {day.theme === "vivah" ? (
-              <Art name="mandap" className="day-deco mandap" w={1000} h={1000} />
-            ) : null}
-            {day.theme === "vidai" ? (
-              <Art name="lotus-row" className="day-deco lotus" w={600} h={120} />
-            ) : null}
-          </Day>
-          {day === d2 && sangeet ? <SangeetNight ev={sangeet} /> : null}
-        </div>
-      ))}
-    </div>
+    <Section id="programme" className="prog-head">
+      <Heading title={t(ui.programme)} sub={t(ui.programmeSub)} />
+    </Section>
   );
 }
+
+/** Each chapter is its own component, so they can mount one at a time */
+const dayParts = wedding.days.flatMap((day, i) => {
+  const events = day === DAY2 ? day.events.filter((e) => e !== SANGEET) : day.events;
+  const DayPart = () => (
+    <Day day={day} index={i} events={events}>
+      {day.theme === "mehndi" ? (
+        <Art name="parrot" className="day-deco parrot" w={200} h={260} />
+      ) : null}
+      {day.theme === "vivah" ? (
+        <Art name="mandap" className="day-deco mandap" w={1000} h={1000} />
+      ) : null}
+      {day.theme === "vidai" ? (
+        <Art name="lotus-row" className="day-deco lotus" w={600} h={120} />
+      ) : null}
+    </Day>
+  );
+  const parts = [DayPart];
+  if (day === DAY3 && BARAAT) {
+    const ev = BARAAT;
+    parts.unshift(() => <BaraatWalk ev={ev} />);
+  }
+  if (day === DAY2 && SANGEET) {
+    const ev = SANGEET;
+    parts.push(() => <SangeetNight ev={ev} />);
+  }
+  return parts;
+});
+
+export const PROGRAMME = [ProgrammeHead, ...dayParts];

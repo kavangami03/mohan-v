@@ -7,12 +7,22 @@ import { useInvite } from "@/components/providers/invite";
 import { Closing, Family, Rsvp, Venues } from "@/components/sections/closing";
 import { Hero } from "@/components/sections/hero";
 import { Countdown, Couple, Invocation, Letter } from "@/components/sections/opening";
-import { Programme } from "@/components/sections/programme";
+import { PROGRAMME } from "@/components/sections/programme";
 import { ui, wedding } from "@/content/wedding";
 import { ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { Raag } from "@/lib/raag";
 
-const SECTIONS = [Invocation, Letter, Couple, Countdown, Programme, Venues, Family, Rsvp, Closing];
+const SECTIONS = [
+  Invocation,
+  Letter,
+  Couple,
+  Countdown,
+  ...PROGRAMME,
+  Venues,
+  Family,
+  Rsvp,
+  Closing,
+];
 
 /** After the doors open, one section mounts per idle moment, so nothing ever blocks the first scroll */
 function useStaggeredMount(total: number, go: boolean) {

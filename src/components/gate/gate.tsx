@@ -15,9 +15,10 @@ const PRELOAD = ["hero-palace", "hero-city", "hero-hills", "sun-disc", "sun-rays
 
 /** Waits for fonts and the first scene's artwork, but never longer than `max` ms */
 function assetsReady(max = 5000) {
+  const small = window.matchMedia("(max-width: 767px)").matches;
   const images = PRELOAD.map((n) => {
     const img = new Image();
-    img.src = `/art/${n}.webp`;
+    img.src = `/art/${n}${small ? "-sm" : ""}.webp`;
     return img.decode().catch(() => undefined);
   });
   return Promise.race([
