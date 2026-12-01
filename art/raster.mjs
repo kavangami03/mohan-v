@@ -37,6 +37,8 @@ const WIDTH = {
   "mala-string": 110,
   "lotus-row": 640,
 };
+/** Low-alpha copies, so sections need no full-size opacity layer */
+const SOFT = { "pat-bandhani": 0.16, "pat-boota": 0.2, "pat-jali": 0.14, "pat-leheriya": 0.2 };
 let total = 0;
 for (const file of fs.readdirSync(src).filter((f) => f.endsWith(".svg"))) {
   const name = file.slice(0, -4);
@@ -56,6 +58,17 @@ for (const file of fs.readdirSync(src).filter((f) => f.endsWith(".svg"))) {
     .webp(pattern ? { lossless: true } : { quality: 84, alphaQuality: 90, effort: 6 })
     .toBuffer();
   fs.writeFileSync(path.join(dir, `${name}.webp`), out);
+  if (SOFT[name]) {
+    const soft = Buffer.from(
+      String(svg)
+        .replace(/(<svg[^>]*>)/, `$1<g opacity="${SOFT[name]}">`)
+        .replace("</svg>", "</g></svg>"),
+    );
+    fs.writeFileSync(
+      path.join(dir, `${name}-soft.webp`),
+      await sharp(soft, { density: 216 }).resize({ width }).webp({ lossless: true }).toBuffer(),
+    );
+  }
   total += out.length;
   console.log(name.padEnd(18), String(width).padStart(5), (out.length / 1024).toFixed(1) + " KB");
 }

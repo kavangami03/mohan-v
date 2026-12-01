@@ -90,11 +90,11 @@ export function Petals() {
     let dirty = false;
     const tick = (_t: number, delta: number) => {
       const k = Math.min(delta / 16.7, 2.5);
-      const closed = document.documentElement.dataset.gate === "closed";
+      const closed = document.documentElement.dataset.gate !== undefined;
       const max = document.documentElement.scrollHeight - h;
       const near = window.scrollY < h * 1.1 || window.scrollY > max - h * 0.6;
       spawn += k;
-      if (!closed && near && spawn > (w < 768 ? 26 : 16) && petals.length < (w < 768 ? 90 : 150)) {
+      if (!closed && near && w >= 768 && spawn > 18 && petals.length < (w < 768 ? 90 : 150)) {
         spawn = 0;
         add(Math.random() * w, -20, (Math.random() - 0.5) * 0.8, 0.8 + Math.random());
       }

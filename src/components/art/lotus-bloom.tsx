@@ -37,11 +37,12 @@ const petal = (inner: number, outer: number, w: number) => {
   return `M0 ${-inner}C${-w * 0.7} ${-inner - 20} ${-w} ${-mid} 0 ${-outer}C${w} ${-mid} ${w * 0.7} ${-inner - 20} 0 ${-inner}Z`;
 };
 
-export function LotusBloom({ className, label }: { className?: string; label: string }) {
+/** Each ring is its own layer, so blooming only moves GPU textures. */
+export function LotusBloom({ label }: { label: string }) {
   return (
-    <svg viewBox="-400 -400 800 800" className={className} aria-hidden="true">
+    <div className="lotus">
       {RINGS.map((r, i) => (
-        <g key={i} className="lb-ring">
+        <svg key={i} viewBox="-400 -400 800 800" className="lb-ring">
           {Array.from({ length: r.count }, (_, n) => (
             <g key={n} transform={`rotate(${r.turn + (360 / r.count) * n})`}>
               <path
@@ -58,22 +59,11 @@ export function LotusBloom({ className, label }: { className?: string; label: st
               />
             </g>
           ))}
-        </g>
+        </svg>
       ))}
-      <g className="lb-core">
-        <circle r="128" fill="var(--c-maroon)" stroke="var(--c-gold)" strokeWidth="8" />
-        <circle
-          r="108"
-          fill="none"
-          stroke="var(--c-gold-l)"
-          strokeWidth="9"
-          strokeLinecap="round"
-          strokeDasharray="0.1 22.6"
-        />
-        <text y="22" textAnchor="middle" fontSize="66" fill="var(--c-gold-l)">
-          {label}
-        </text>
-      </g>
-    </svg>
+      <div className="lb-core">
+        <span>{label}</span>
+      </div>
+    </div>
   );
 }

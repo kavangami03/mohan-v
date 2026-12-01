@@ -92,6 +92,102 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* Ambient loops: compositor-only CSS, no JavaScript per frame */
+.hero-rays {
+  animation: turn 90s linear infinite;
+}
+.hero-birds {
+  animation: fly 26s linear infinite;
+}
+.hero-boat img {
+  animation: boat-rock 2.4s ease-in-out infinite alternate;
+}
+.hero-mala {
+  --sway: 2.4deg;
+  animation: sway 3.2s ease-in-out infinite alternate;
+}
+.hero-mala.b {
+  --sway: -2.4deg;
+  animation-delay: -1s;
+}
+.bw-fig {
+  animation: walk 0.56s ease-in-out infinite alternate;
+}
+.bw-fig:nth-child(2n) {
+  animation-delay: -0.2s;
+}
+.bw-fig:nth-child(3n) {
+  animation-delay: -0.4s;
+}
+.sg-lamp {
+  --sway: 5deg;
+  transform-origin: 50% 0;
+  animation: sway 2.6s ease-in-out infinite alternate;
+}
+.sg-lamp:nth-child(2n) {
+  --sway: -5deg;
+  animation-delay: -1.1s;
+}
+.sg-dancer img {
+  --sway: 5deg;
+  transform-origin: 50% 100%;
+  animation: dance 0.75s ease-in-out infinite alternate;
+}
+.sg-dancer:nth-child(2n) img {
+  --sway: -5deg;
+  animation-delay: -0.35s;
+}
+.sg-stars {
+  animation: twinkle 1.8s ease-in-out infinite alternate;
+}
+.sg-stars.b {
+  animation-delay: -1.2s;
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes fly {
+  to {
+    transform: translate(58vw, -70px);
+  }
+}
+@keyframes boat-rock {
+  to {
+    transform: translateY(5px) rotate(1.2deg);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(calc(var(--sway) * -1));
+  }
+  to {
+    transform: rotate(var(--sway));
+  }
+}
+@keyframes walk {
+  from {
+    transform: rotate(-0.9deg);
+  }
+  to {
+    transform: translateY(-8px) rotate(0.9deg);
+  }
+}
+@keyframes dance {
+  from {
+    transform: rotate(calc(var(--sway) * -1));
+  }
+  to {
+    transform: translateY(-14px) rotate(var(--sway));
+  }
+}
+@keyframes twinkle {
+  to {
+    opacity: 0.45;
+  }
+}
+
 /* Ambient loops stop while their section is off screen */
 .off *,
 .off *::before,
@@ -226,6 +322,15 @@
     0 0 0 10px var(--c-gold-d),
     0 24px 60px rgb(0 0 0 / 0.5);
 }
+.gate-door,
+.gate-seam,
+.gate-medal .mandala {
+  will-change: transform;
+}
+html[data-gate="closed"] main,
+html[data-gate="closed"] .bar {
+  visibility: hidden;
+}
 .gate-medal .mandala {
   position: absolute;
   inset: 4%;
@@ -233,11 +338,37 @@
   height: 92%;
   color: var(--c-gold);
 }
-.gate-medal .ganesha {
+.lotus {
   position: absolute;
-  inset: 21%;
-  width: 58%;
-  height: 58%;
+  inset: 15%;
+}
+.lb-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  will-change: transform;
+}
+.lb-core {
+  position: absolute;
+  inset: 29%;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--c-gold);
+  border-radius: 50%;
+  background: var(--c-maroon);
+  box-shadow:
+    inset 0 0 0 5px var(--c-maroon),
+    inset 0 0 0 6px var(--c-gold-l);
+  will-change: transform;
+}
+.lb-core span {
+  font-family: var(--f-display);
+  font-size: clamp(1rem, 2.5svh, 1.5rem);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--c-gold-l);
 }
 .gl {
   fill: none;
@@ -877,8 +1008,7 @@
 .day-pattern {
   position: absolute;
   inset: 0;
-  background: url("/art/pat-bandhani.webp") center top / 160px;
-  opacity: 0.1;
+  background: url("/art/pat-bandhani-soft.webp") center top / 160px;
 }
 .inv-mandala {
   position: absolute;
@@ -931,9 +1061,6 @@
 .letter {
   background: var(--c-sindoor);
   padding-top: clamp(9rem, 8rem + 5vw, 14rem);
-}
-.letter-pattern {
-  opacity: 0.2;
 }
 .letter-torans,
 .end-torans {
@@ -991,8 +1118,7 @@
   position: relative;
   padding: clamp(4.5rem, 3.6rem + 4vw, 7.5rem) clamp(1.35rem, 0.5rem + 4.4vw, 6rem)
     clamp(5rem, 4rem + 4vw, 7.5rem);
-  background: var(--c-khadi) url("/art/pat-boota.webp") center top / 140px;
-  background-blend-mode: soft-light;
+  background: var(--c-khadi);
   color: var(--c-maroon);
   text-align: center;
   font-size: var(--t-lead);
@@ -1283,20 +1409,16 @@
   --panel: var(--c-teal);
 }
 .day-pattern {
-  background: url("/art/pat-boota.webp") center top / 140px;
-  opacity: 0.22;
+  background: url("/art/pat-boota-soft.webp") center top / 140px;
 }
 .day-vivah .day-pattern {
-  background: url("/art/pat-bandhani.webp") center top / 160px;
-  opacity: 0.16;
+  background: url("/art/pat-bandhani-soft.webp") center top / 160px;
 }
 .day-vidai .day-pattern {
-  background: url("/art/pat-jali.webp") center top / 96px;
-  opacity: 0.14;
+  background: url("/art/pat-jali-soft.webp") center top / 96px;
 }
 .day-haldi .day-pattern {
-  background: url("/art/pat-leheriya.webp") center top / 160px;
-  opacity: 0.2;
+  background: url("/art/pat-leheriya-soft.webp") center top / 160px;
 }
 .day-grid {
   position: relative;
@@ -1600,6 +1722,7 @@
   width: max-content;
 }
 .bw-fig {
+  transform-origin: 50% 100%;
   width: auto;
   flex: none;
 }
@@ -1699,6 +1822,10 @@
   width: clamp(3.6rem, 15vw, 14rem);
   height: auto;
   min-width: 0;
+}
+.sg-dancer img {
+  width: 100%;
+  height: auto;
 }
 .sg-dancer.big {
   width: clamp(5rem, 20vw, 19rem);

@@ -54,6 +54,10 @@
 }
 
 @media (max-width: 991px) {
+  /* family stack */
+  .family-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .day-grid,
   .venues-grid {
     grid-template-columns: minmax(0, 1fr);

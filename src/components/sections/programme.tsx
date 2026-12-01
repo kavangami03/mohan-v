@@ -153,39 +153,7 @@ function SangeetNight({ ev }: { ev: WeddingEvent }) {
   useLazyGSAP(() => {
     const q = gsap.utils.selector(root);
     gsap.matchMedia().add(mq.motion, () => {
-      const loops = [
-        gsap.to(q(".sg-lamp"), {
-          rotation: (i) => (i % 2 ? 5 : -5),
-          transformOrigin: "50% 0%",
-          duration: 2.6,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-          stagger: 0.3,
-          paused: true,
-        }),
-        gsap.to(q(".sg-dancer"), {
-          rotation: (i) => (i % 2 ? -5 : 5),
-          y: -14,
-          transformOrigin: "50% 100%",
-          duration: 0.75,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-          stagger: 0.18,
-          paused: true,
-        }),
-        gsap.to(q(".sg-stars"), {
-          opacity: 0.45,
-          duration: 1.8,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-          stagger: 0.9,
-          paused: true,
-        }),
-      ];
-      pauseOffscreen(root.current!, (on) => loops.forEach((l) => l.paused(!on)));
+      pauseOffscreen(root.current!);
       gsap.fromTo(
         q(".sg-moon"),
         { y: 160 },
@@ -232,11 +200,21 @@ function SangeetNight({ ev }: { ev: WeddingEvent }) {
         </ol>
       </div>
       <div className="sg-floor" aria-hidden="true">
-        <Art name="drummer" className="sg-dancer" w={300} h={540} />
-        <Art name="dancer" className="sg-dancer" w={440} h={600} />
-        <Art name="dancer" className="sg-dancer big" w={440} h={600} />
-        <Art name="dancer" className="sg-dancer" w={440} h={600} />
-        <Art name="shehnai" className="sg-dancer" w={330} h={540} />
+        <div className="sg-dancer">
+          <Art name="drummer" w={300} h={540} />
+        </div>
+        <div className="sg-dancer">
+          <Art name="dancer" w={440} h={600} />
+        </div>
+        <div className="sg-dancer big">
+          <Art name="dancer" w={440} h={600} />
+        </div>
+        <div className="sg-dancer">
+          <Art name="dancer" w={440} h={600} />
+        </div>
+        <div className="sg-dancer">
+          <Art name="shehnai" w={330} h={540} />
+        </div>
       </div>
     </section>
   );
@@ -250,18 +228,7 @@ function BaraatWalk({ ev }: { ev: WeddingEvent }) {
     const q = gsap.utils.selector(root);
     gsap.matchMedia().add(mq.motion, () => {
       const strip = q(".bw-strip")[0] as HTMLElement;
-      const bob = gsap.to(q(".bw-fig"), {
-        y: -9,
-        rotation: (i) => (i % 2 ? 1.1 : -1.1),
-        transformOrigin: "50% 100%",
-        duration: 0.55,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-        stagger: { each: 0.13 },
-        paused: true,
-      });
-      pauseOffscreen(root.current!, (on) => bob.paused(!on));
+      pauseOffscreen(root.current!);
       gsap
         .timeline({
           defaults: { ease: "none", duration: 1 },

@@ -12,8 +12,27 @@ import { ui, wedding } from "@/content/wedding";
 import { ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { Raag } from "@/lib/raag";
 
+const SECTIONS = [Invocation, Letter, Couple, Countdown, Programme, Venues, Family, Rsvp, Closing];
+
+/** After the doors open, one section mounts per idle moment, so nothing ever blocks the first scroll */
+function useStaggeredMount(total: number, go: boolean) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!go || count >= total) return;
+    const next = () => setCount((c) => c + 1);
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(next, { timeout: 160 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = setTimeout(next, 60);
+    return () => clearTimeout(t);
+  }, [go, count, total]);
+  return count;
+}
+
 export function Invitation() {
   const { lang, opened } = useInvite();
+  const mounted = useStaggeredMount(SECTIONS.length, opened);
 
   // Text height changes with language and font loading: re-measure scroll positions
   useEffect(() => {
@@ -34,17 +53,11 @@ export function Invitation() {
       <TopBar />
       <main key={lang} inert={!opened}>
         <Hero />
-        <Invocation />
-        <Letter />
-        <Couple />
-        <Countdown />
-        <Programme />
-        <Venues />
-        <Family />
-        <Rsvp />
-        <Closing />
+        {SECTIONS.slice(0, mounted).map((Part, i) => (
+          <Part key={i} />
+        ))}
       </main>
-      <Dock />
+      {mounted === SECTIONS.length ? <Dock /> : null}
     </>
   );
 }

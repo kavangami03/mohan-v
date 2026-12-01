@@ -2,24 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLenis } from "lenis/react";
-import { Ganesha } from "@/components/art/ganesha";
+import { LotusBloom } from "@/components/art/lotus-bloom";
 import { Mandala } from "@/components/art/mandala";
 import { useInvite } from "@/components/providers/invite";
 import { startMotion } from "@/lib/lazy-motion";
-import { ui } from "@/content/wedding";
+import { ui, wedding } from "@/content/wedding";
 import { digits, type Lang } from "@/lib/format";
 import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const DIYAS = [0, 1, 2, 3, 4, 5, 6];
-const PRELOAD = [
-  "hero-palace",
-  "hero-city",
-  "hero-hills",
-  "sun-disc",
-  "sun-rays",
-  "toran",
-  "gate-door",
-];
+const PRELOAD = ["hero-palace", "hero-city", "hero-hills", "sun-disc", "sun-rays", "toran"];
 
 /** Waits for fonts and the first scene's artwork, but never longer than `max` ms */
 function assetsReady(max = 5000) {
@@ -49,28 +41,43 @@ export function Gate() {
   function finish() {
     delete document.documentElement.dataset.gate;
     setPhase("gone");
+    window.scrollTo(0, 0);
     markOpened();
     startMotion();
-    window.scrollTo(0, 0);
     requestAnimationFrame(() => ScrollTrigger.refresh());
   }
 
   function enter(lang: Lang, instant = false) {
+    // the hero becomes paintable behind the doors
+    document.documentElement.dataset.gate = "opening";
     setLang(lang);
     if (instant || prefersReducedMotion()) return finish();
     setPhase("opening");
     const q = gsap.utils.selector(root);
     gsap
-      .timeline({ onComplete: finish })
+      .timeline({ onComplete: finish, delay: 0.12 })
       .to(q(".gate-choose"), { autoAlpha: 0, y: 24, duration: 0.45, ease: "power2.in" })
-      .to(q(".gate-title"), { autoAlpha: 0, y: -30, duration: 0.5, ease: "power2.in" }, 0.05)
+      .to(q(".gate-title"), { autoAlpha: 0, y: -30, duration: 0.45, ease: "power2.in" }, 0.05)
+      // the lotus gives way: centre first, then the petal rings sweep outwards
+      .to(q(".lb-core"), { scale: 0, duration: 0.5, ease: "back.in(1.8)" }, 0.15)
       .to(
-        q(".gate-medal"),
-        { rotation: 180, scale: 1.12, duration: 0.95, ease: "power3.inOut" },
-        0.15,
+        q(".lb-ring"),
+        {
+          scale: 1.9,
+          rotation: (i) => (i % 2 ? -60 : 60),
+          autoAlpha: 0,
+          duration: 0.85,
+          stagger: { each: 0.09, from: "end" },
+          ease: "power2.in",
+        },
+        0.3,
       )
-      .to(q(".gate-seam"), { scaleX: 1, autoAlpha: 1, duration: 0.7, ease: "power2.in" }, 0.5)
-      .to(q(".gate-medal"), { scale: 0, autoAlpha: 0, duration: 0.5, ease: "back.in(1.6)" }, 1)
+      .to(
+        q(".gate-medal-plate, .gate-medal .mandala"),
+        { scale: 1.2, autoAlpha: 0, duration: 0.55, ease: "power2.in" },
+        0.75,
+      )
+      .to(q(".gate-seam"), { scaleX: 1, autoAlpha: 1, duration: 0.7, ease: "power2.in" }, 0.55)
       .add(() => void window.dispatchEvent(new Event("invite:burst")), 1.35)
       .to(q(".gate-door.l"), { rotationY: -108, duration: 1.9, ease: "door" }, 1.2)
       .to(q(".gate-door.r"), { rotationY: 108, duration: 1.9, ease: "door" }, 1.2)
@@ -93,19 +100,34 @@ export function Gate() {
       }
       const diyas = q(".gate-diya");
       const count = q(".gate-count")[0];
+      const rings = q(".lb-ring");
+      const reduce = prefersReducedMotion();
+      const bloom = reduce
+        ? []
+        : rings.map((r) =>
+            gsap.fromTo(
+              r,
+              { scale: 0.1, rotation: -42 },
+              { scale: 1, rotation: 0, duration: 1, ease: "power2.out", paused: true },
+            ),
+          );
       const setProgress = (p: number) => {
+        // the inner ring opens first, the outer ring last
+        bloom.forEach((tween, i) =>
+          tween.progress(gsap.utils.clamp(0, 1, (p - (rings.length - 1 - i) * 0.24) / 0.5)),
+        );
         diyas.forEach((d, i) => d.classList.toggle("lit", p >= (i + 1) / DIYAS.length - 0.001));
         if (count)
           count.textContent = `${Math.round(p * 100)}%  ·  ${digits(Math.round(p * 100), "hi")}%`;
       };
-      if (prefersReducedMotion()) {
+      if (reduce) {
         setProgress(1);
         assetsReady(1500).then(() => setPhase("choose"));
         return;
       }
       const ready = assetsReady();
       const state = { p: 0 };
-      gsap.set(q(".gf"), { opacity: 0 });
+      setProgress(0);
       gsap
         .timeline()
         .from(
@@ -114,42 +136,29 @@ export function Gate() {
           0,
         )
         .from(q(".gate-lamp"), { y: 90, autoAlpha: 0, duration: 0.9 }, 0.2)
-        .from(q(".gate-medal-plate"), { scale: 0.4, rotation: -40, duration: 1.2 }, 0)
+        .from(q(".gate-medal-plate"), { scale: 0.5, duration: 1.1 }, 0)
         .from(
-          q(".ml"),
-          { drawSVG: "50% 50%", duration: 1.7, stagger: 0.07, ease: "power2.inOut" },
-          0.1,
+          q(".gate-medal .mandala"),
+          { scale: 0.4, rotation: -90, autoAlpha: 0, duration: 1.7 },
+          0.15,
         )
-        .from(q(".ml-dots"), { opacity: 0, duration: 0.6 }, 1.2)
-        .from(
-          q(".gl"),
-          { drawSVG: "0%", duration: 1.5, stagger: 0.018, ease: "power1.inOut" },
-          0.45,
-        )
-        .to(q(".gf"), { opacity: 1, duration: 0.6, stagger: 0.04, ease: "none" }, 1.7)
+        .from(q(".lb-core"), { scale: 0, duration: 0.8, ease: "back.out(1.8)" }, 0.25)
         .to(
           state,
-          { p: 0.86, duration: 2.2, ease: "power1.inOut", onUpdate: () => setProgress(state.p) },
+          { p: 0.86, duration: 2, ease: "power1.inOut", onUpdate: () => setProgress(state.p) },
           0.2,
         )
         .add(() => {
-          ready.then(() =>
+          void ready.then(() =>
             gsap.to(state, {
               p: 1,
-              duration: 0.4,
-              ease: "none",
+              duration: 0.5,
+              ease: "power1.out",
               onUpdate: () => setProgress(state.p),
               onComplete: () => setPhase("choose"),
             }),
           );
         });
-      gsap.to(q(".gate-medal .mandala"), {
-        rotation: 360,
-        duration: 60,
-        repeat: -1,
-        ease: "none",
-        transformOrigin: "50% 50%",
-      });
     },
     { scope: root },
   );
@@ -207,13 +216,13 @@ export function Gate() {
 
       <div className="gate-body">
         <p className="gate-title">
-          <span lang="hi">{ui.ganesh.hi}</span>
+          <span lang="hi">{ui.gateTitle.hi}</span>
         </p>
 
         <div className="gate-medal" aria-hidden="true">
           <div className="gate-medal-plate" />
           <Mandala className="mandala" />
-          <Ganesha className="ganesha" />
+          <LotusBloom label={wedding.couple.initials.en} />
         </div>
 
         <div className="gate-foot">

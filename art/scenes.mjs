@@ -6,7 +6,6 @@ import {
   P,
   R,
   O,
-  E,
   G,
   L,
   times,

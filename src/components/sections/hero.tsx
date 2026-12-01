@@ -18,27 +18,7 @@ export function Hero() {
     () => {
       const q = gsap.utils.selector(root);
       gsap.matchMedia().add(mq.motion, () => {
-        const loops = [
-          gsap.to(q(".hero-rays"), { rotation: 360, duration: 90, repeat: -1, ease: "none" }),
-          gsap.to(q(".hero-birds"), { x: "58vw", y: -70, duration: 26, repeat: -1, ease: "none" }),
-          gsap.to(q(".hero-boat img"), {
-            y: 5,
-            rotation: 1.2,
-            duration: 2.4,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
-          }),
-          gsap.to(q(".hero-mala"), {
-            rotation: (i) => (i % 2 ? -2.4 : 2.4),
-            duration: 3.2,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
-            stagger: 0.35,
-          }),
-        ];
-        pauseOffscreen(root.current!, (on) => loops.forEach((l) => l.paused(!on)));
+        pauseOffscreen(root.current!);
 
         gsap
           .timeline({

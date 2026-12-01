@@ -478,6 +478,7 @@ export const ui = {
   },
   music: { en: ["Play music", "Pause music"], hi: ["संगीत चलाएँ", "संगीत रोकें"] },
   switchTo: { en: "हिन्दी में देखें", hi: "View in English" },
+  gateTitle: { en: "Shubh Vivah", hi: "शुभ विवाह" },
   gateLoading: { en: "The palace doors are being decorated", hi: "द्वार सजाए जा रहे हैं" },
   gateChoose: { en: "Choose your language", hi: "अपनी भाषा चुनें" },
 } satisfies Record<string, Bi | { en: string[]; hi: string[] }>;

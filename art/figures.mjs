@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { C, n, svg, P, R, O, E, G, L, times, pol, marigold, finial } from "./lib.mjs";
+import { C, n, svg, P, R, O, E, G, L, times, pol, finial } from "./lib.mjs";
 
 /** CC0 outlines from PhyloPic (see art/CREDITS.md); all ornament is drawn here. */
 const A = JSON.parse(fs.readFileSync(new URL("./source/animals.json", import.meta.url)));

@@ -64,7 +64,7 @@
     color-scheme: light;
     background: var(--c-maroon);
   }
-  html[data-gate="closed"] {
+  html[data-gate] {
     overflow: hidden;
   }
   body {
