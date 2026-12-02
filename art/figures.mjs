@@ -6,8 +6,8 @@ const A = JSON.parse(fs.readFileSync(new URL("./source/animals.json", import.met
 const animal = (k, fill) => G(P(A[k].d, fill), `transform="translate(0 ${A[k].h}) scale(.1 -.1)"`);
 
 export function elephant() {
-  const body = "#5b4a6e",
-    line = "#3d2f50";
+  const body = "#6d625c",
+    line = "#3f3733";
   let s = G(animal("elephant", body), 'transform="translate(0 300)"');
   const g = (b) => G(b, 'transform="translate(0 300)"');
   // jhool (saddle cloth)
@@ -60,7 +60,7 @@ export function elephant() {
   );
   // ear
   s += g(
-    P("M960 120Q920 240 950 360Q970 440 1030 470Q1080 420 1070 330Q1060 220 1000 140Z", "#6d5a82") +
+    P("M960 120Q920 240 950 360Q970 440 1030 470Q1080 420 1070 330Q1060 220 1000 140Z", "#7d716a") +
       L("M960 120Q920 240 950 360Q970 440 1030 470Q1080 420 1070 330", line, 5) +
       G(
         times(6, (i) =>

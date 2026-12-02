@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
+import { Lanterns } from "@/components/fx/lanterns";
 import { useInvite } from "@/components/providers/invite";
 import { Art, CalIcon, Heading, PinIcon, Section, useReveals } from "@/components/ui";
 import { ui, wedding, type WeddingDay, type WeddingEvent } from "@/content/wedding";
@@ -181,14 +182,8 @@ function SangeetNight({ ev }: { ev: WeddingEvent }) {
   return (
     <section ref={root} className="sec sg off" aria-labelledby="sg-t">
       <div className="sg-sky" aria-hidden="true">
-        <i className="sg-stars a" />
-        <i className="sg-stars b" />
         <i className="sg-moon" />
-        <div className="sg-lamps">
-          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-            <Art key={i} name="lantern" className="sg-lamp" w={120} h={320} />
-          ))}
-        </div>
+        <Lanterns count={7} />
         <i className="sg-city" />
       </div>
       <div className="sg-inner">

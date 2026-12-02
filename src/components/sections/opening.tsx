@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Ganesha } from "@/components/art/ganesha";
 import { PeacockFan } from "@/components/art/peacock-fan";
+import { Chunri } from "@/components/fx/chunri";
+import { Garland } from "@/components/fx/garland";
 import { useInvite } from "@/components/providers/invite";
 import { Art, Heading, Section, useReveals } from "@/components/ui";
 import { shlok, ui, wedding } from "@/content/wedding";
@@ -29,7 +31,8 @@ export function Invocation() {
           },
         })
         .from(q(".gl"), { drawSVG: "0%", duration: 1, stagger: 0.02 })
-        .from(q(".gf"), { opacity: 0, duration: 0.6, stagger: 0.03 }, 0.7);
+        .from(q(".gf"), { opacity: 0, duration: 0.6, stagger: 0.03 }, 0.7)
+        .from(q(".inv-painted"), { opacity: 0, duration: 0.9 }, 1.3);
       const split = SplitText.create(q(".inv-shlok"), { type: "words", aria: "none" });
       gsap.fromTo(
         split.words,
@@ -55,7 +58,10 @@ export function Invocation() {
         <Art name="mandala-gold" w={800} h={800} />
       </div>
       <div className="inv-inner">
-        <Ganesha className="inv-ganesha" />
+        <div className="inv-ganesha">
+          <Ganesha className="inv-lines" />
+          <Art name="ganesha" className="inv-painted" w={720} h={720} />
+        </div>
         <p className="inv-title" data-title lang="hi">
           {ui.ganesh.hi}
         </p>
@@ -111,10 +117,8 @@ export function Letter() {
   return (
     <section ref={root} className="sec letter" id="letter">
       <div className="letter-pattern" aria-hidden="true" />
-      <div className="letter-torans" aria-hidden="true">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Art key={i} name="toran" w={600} h={230} />
-        ))}
+      <div className="letter-torans">
+        <Garland swag={290} />
       </div>
       <div className="scroll">
         <div className="scroll-rod top" aria-hidden="true" />
@@ -209,7 +213,7 @@ export function Couple() {
   }, root);
   return (
     <Section id="couple" className="couple">
-      <div className="awning" aria-hidden="true" />
+      <Chunri />
       <Heading title={t(ui.coupleTitle)} sub={t(ui.coupleSub)} />
       <div className="couple-row" ref={root}>
         {[
@@ -276,7 +280,6 @@ export function Countdown() {
     gsap.matchMedia().add(mq.motion, () => {
       gsap.from(q(".pf"), {
         rotation: (_, el: Element) => Number((el as SVGElement).dataset.a) * 0.04,
-        svgOrigin: "500 560",
         ease: "power3.inOut",
         duration: 1.9,
         stagger: { each: 0.008, from: "center" },

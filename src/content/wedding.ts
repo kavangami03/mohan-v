@@ -409,8 +409,15 @@ export const wedding = {
   ] as { id: string; label: Bi; name: Bi; phone: string }[],
 
   music: {
-    /** Optional: put an MP3 in /public and set e.g. "/shehnai.mp3". Empty = built-in soft tanpura. */
-    src: "",
+    /** Your own track: put an MP3 in /public/audio and change the path */
+    src: "/audio/bansuri.mp3",
+    /** Starts softly when a guest taps a language (they can mute it at the top) */
+    autoplay: true,
+    /** The licence of this recording asks for a credit. Remove it only if you change the music. */
+    credit: {
+      text: "Bansuri by MayankSingh33 (CC BY-SA 4.0), tanpura added",
+      href: "https://commons.wikimedia.org/wiki/File:Indian_Folk_Classical_Flute_Music_(1).wav",
+    },
   },
 };
 

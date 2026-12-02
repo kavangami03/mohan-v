@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef } from "react";
+import { Garland } from "@/components/fx/garland";
+import { Lake, lake } from "@/components/fx/lake";
 import { useInvite } from "@/components/providers/invite";
 import { Art } from "@/components/ui";
 import { ui, wedding } from "@/content/wedding";
@@ -43,6 +45,7 @@ export function Hero() {
           .to(q(".hero-hills"), { y: () => window.innerHeight * 0.03, scale: 1.06, duration: 1 }, 0)
           .to(q(".hero-city"), { y: () => window.innerHeight * 0.02, scale: 1.16, duration: 1 }, 0)
           .to(q(".hero-palace"), { scale: 1.3, duration: 1 }, 0)
+          .fromTo(lake, { scale: 1 }, { scale: 1.3, duration: 1 }, 0)
           .fromTo(
             q(".hero-boat"),
             { xPercent: -50, x: () => window.innerWidth * -0.7 },
@@ -95,17 +98,10 @@ export function Hero() {
           <Art name="birds" className="hero-birds" eager w={400} h={160} />
           <Art name="hero-hills" className="hero-hills" eager w={2400} h={600} />
           <Art name="hero-city" className="hero-city" eager w={2400} h={640} />
-          <div className="hero-lake" />
-          <Art name="hero-palace" className="hero-palace" eager w={1900} h={970} />
-          <div className="hero-water">
-            <Art name="hero-palace" className="hero-reflect" eager w={1900} h={970} />
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
+          <div className="hero-lake">
+            <Lake />
           </div>
+          <Art name="hero-palace" className="hero-palace" eager w={1900} h={970} />
           <div className="hero-boat">
             <Art name="boat" eager w={680} h={300} />
           </div>
@@ -135,9 +131,9 @@ export function Hero() {
           <div className="hero-arch wide" />
           <div className="hero-arch tall" />
           <div className="hero-floor" />
-          <Art name="mala-string" className="hero-mala a" eager w={60} h={720} />
-          <Art name="mala-string" className="hero-mala b" eager w={60} h={720} />
-          <Art name="toran" className="hero-toran" eager w={600} h={230} />
+          <Garland mode="hang" className="hero-mala a" />
+          <Garland mode="hang" className="hero-mala b" />
+          <Garland className="hero-toran" swag={900} sag={0.1} min={1} bead={11} />
           <Art name="peacock" className="hero-peacock l" eager w={700} h={1080} />
           <Art name="peacock" className="hero-peacock r" eager w={700} h={1080} />
         </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLenis } from "lenis/react";
+import { Garland } from "@/components/fx/garland";
 import { LotusBloom } from "@/components/art/lotus-bloom";
 import { Mandala } from "@/components/art/mandala";
 import { useInvite } from "@/components/providers/invite";
@@ -44,6 +45,7 @@ export function Gate() {
     setPhase("gone");
     window.scrollTo(0, 0);
     markOpened();
+    window.dispatchEvent(new Event("invite:open"));
     startMotion();
     requestAnimationFrame(() => ScrollTrigger.refresh());
   }
@@ -54,6 +56,7 @@ export function Gate() {
     setLang(lang);
     if (instant || prefersReducedMotion()) return finish();
     setPhase("opening");
+    window.dispatchEvent(new Event("invite:enter")); // inside the tap, so music may start
     const q = gsap.utils.selector(root);
     gsap
       .timeline({ onComplete: finish, delay: 0.12 })
@@ -168,6 +171,8 @@ export function Gate() {
   useGSAP(
     () => {
       if (phase !== "choose") return;
+      // the guest is reading the choice: a quiet moment to parse Three.js for the petals and cloth
+      const warm = setTimeout(() => void import("three"), 600);
       const q = gsap.utils.selector(root);
       if (!prefersReducedMotion()) {
         gsap.timeline().from(q(".gate-ask"), { y: 18, autoAlpha: 0, duration: 0.6 }).from(
@@ -186,6 +191,7 @@ export function Gate() {
         );
       }
       (q(".lang-btn")[0] as HTMLElement | undefined)?.focus({ preventScroll: true });
+      return () => clearTimeout(warm);
     },
     { scope: root, dependencies: [phase] },
   );
@@ -209,10 +215,8 @@ export function Gate() {
         </div>
       </div>
       <div className="gate-seam" />
-      <div className="gate-torans" aria-hidden="true">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="gate-toran" />
-        ))}
+      <div className="gate-torans gate-toran">
+        <Garland swag={300} bead={17} />
       </div>
 
       <div className="gate-body">

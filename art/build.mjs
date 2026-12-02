@@ -7,11 +7,12 @@ import * as figures from "./figures.mjs";
 import * as emblems from "./emblems.mjs";
 import * as patterns from "./patterns.mjs";
 import * as extras from "./extras.mjs";
+import * as deity from "./ganesha.mjs";
 
 const out = path.join(path.dirname(fileURLToPath(import.meta.url)), "out");
 fs.mkdirSync(out, { recursive: true });
 let total = 0;
-for (const set of [scenes, figures, emblems, patterns, extras]) {
+for (const set of [scenes, figures, emblems, patterns, extras, deity]) {
   for (const [key, draw] of Object.entries(set)) {
     if (key === "phereBody") continue; // shared fragment, not a file
     const markup = draw();

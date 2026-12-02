@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Garland } from "@/components/fx/garland";
 import { useInvite } from "@/components/providers/invite";
 import { Art, Heading, PinIcon, Section, useReveals } from "@/components/ui";
 import { ui, wedding } from "@/content/wedding";
@@ -204,10 +205,8 @@ export function Closing() {
   }
   return (
     <footer ref={root} className="end">
-      <div className="end-torans" aria-hidden="true">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Art key={i} name="toran" w={600} h={230} />
-        ))}
+      <div className="end-torans">
+        <Garland swag={290} />
       </div>
       <div className="end-sun" aria-hidden="true">
         <Art name="sun-rays" w={800} h={800} />
@@ -235,6 +234,14 @@ export function Closing() {
           <Art name="elephant" className="end-ele r" w={1536} h={1400} />
         </div>
       </div>
+      {wedding.music.credit ? (
+        <p className="end-credit">
+          {lang === "en" ? "Music" : "संगीत"}:{" "}
+          <a href={wedding.music.credit.href} target="_blank" rel="noopener noreferrer">
+            {wedding.music.credit.text}
+          </a>
+        </p>
+      ) : null}
       <div className="border-strip" aria-hidden="true" />
     </footer>
   );

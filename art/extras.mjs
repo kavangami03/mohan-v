@@ -350,3 +350,98 @@ export const archLine = () =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 612 812" preserveAspectRatio="none">${L(archPath(300, 800, 596, 250, 4, 6), C.gold, 7)}${L(archPath(300, 778, 552, 254, 34, 6), C.goldL, 2)}</svg>`;
 export const duneFront = () =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 200" preserveAspectRatio="none">${P("M0 200V70Q300 0 700 50T1400 44T2000 40T2400 60V200Z", "#c95f2e") + P("M0 200V130Q500 70 1100 122T2400 110V200Z", "#a8451f")}</svg>`;
+
+/* Sprites for the garland physics */
+export const beadA = () => svg(120, 120, marigold(60, 60, 54, C.marigold, C.kesar, C.haldi));
+export const beadB = () => svg(120, 120, marigold(60, 60, 54, C.kesar, C.sindoor, C.haldi));
+export const beadC = () => svg(120, 120, marigold(60, 60, 54, C.haldi, C.marigold, C.haldi));
+export const leafBead = () => svg(60, 150, leaf(30, 4, 140, 27, 0, "#5f8437", C.greenD));
+export const tassel = () =>
+  svg(
+    60,
+    130,
+    O(30, 16, 13, C.goldL) +
+      P("M30 22Q8 60 30 128Q52 60 30 22Z", C.gold) +
+      L("M30 34V116M22 48Q18 76 28 112M38 48Q42 76 32 112", C.goldD, 2.4),
+  );
+
+/* Lotus seen from above, one ring per file so they can bloom separately */
+const lotusRing = (count, inner, outer, w, fill, edge, vein, turn) => {
+  const mid = inner + (outer - inner) * 0.52;
+  const d = `M0 ${-inner}C${-w * 0.7} ${-inner - 20} ${-w} ${-mid} 0 ${-outer}C${w} ${-mid} ${w * 0.7} ${-inner - 20} 0 ${-inner}Z`;
+  return svg(
+    800,
+    800,
+    G(
+      times(count, (i) =>
+        G(
+          P(d, fill, `stroke="${edge}" stroke-width="4"`) +
+            L(`M0 ${-inner - 34}V${-outer + 46}`, vein, 5),
+          `transform="rotate(${turn + (360 / count) * i})"`,
+        ),
+      ),
+      'transform="translate(400 400)"',
+    ),
+  );
+};
+export const lotusRingA = () => lotusRing(16, 120, 372, 64, "#d9657a", "#ffe0d2", "#f6b3a8", 0);
+export const lotusRingB = () => lotusRing(12, 90, 300, 72, "#ec8f94", "#fff0e4", "#fbd0c0", 15);
+export const lotusRingC = () => lotusRing(10, 70, 228, 66, "#f9c2ae", "#fff6ea", "#f3d98f", 0);
+/* Dancing peacock: one feather (repeated by the page) and the body */
+export const feather = () =>
+  svg(
+    120,
+    500,
+    P("M60 500L26 92Q60 0 94 92Z", C.green) +
+      L("M60 500V60", C.greenL, 3) +
+      times(9, (i) =>
+        L(
+          `M60 ${440 - i * 36}l${-(8 + i * 2)} -18M60 ${440 - i * 36}l${8 + i * 2} -18`,
+          C.greenL,
+          2.4,
+        ),
+      ) +
+      G(
+        P("M0 -64C30 -50 36 -12 0 18C-36 -12 -30 -50 0 -64Z", C.green) +
+          P("M0 -54C23 -42 27 -12 0 10C-27 -12 -23 -42 0 -54Z", C.gold) +
+          `<ellipse cy="-22" rx="15" ry="20" fill="${C.tealL}"/><ellipse cy="-18" rx="10.5" ry="13" fill="${C.indigo}"/><circle cy="-13" r="4.5" fill="${C.tealDD}"/>`,
+        'transform="translate(60 100) scale(1.5)"',
+      ),
+  );
+export const peacockBody = () =>
+  svg(
+    220,
+    460,
+    G(
+      P(
+        "M430 566Q424 470 478 400Q486 330 480 270Q478 232 504 226Q534 226 534 260Q530 330 536 400Q584 470 570 566Q500 610 430 566Z",
+        C.indigo,
+      ) +
+        P(
+          "M478 400Q486 330 480 270Q478 232 504 226Q500 320 504 400Q470 480 470 586Q444 578 430 566Q424 470 478 400Z",
+          C.teal,
+        ) +
+        L(
+          "M452 480q12 14 24 0q12 14 24 0q12 14 24 0q12 14 24 0M446 514q13 14 26 0q13 14 26 0q13 14 26 0q13 14 26 0M444 548q14 14 28 0q14 14 28 0q14 14 28 0q14 14 28 0",
+          C.tealL,
+          4,
+        ) +
+        P("M480 262L448 274L482 282Z", C.gold) +
+        `<ellipse cx="498" cy="256" rx="11" ry="7" fill="${C.khadi}"/>` +
+        O(495, 256, 4.4, C.ink) +
+        [-34, -14, 6, 26]
+          .map((a) =>
+            G(
+              L("M0 0V-44", C.tealL, 4) + O(0, -50, 7, C.gold),
+              `transform="translate(508 230) rotate(${a})"`,
+            ),
+          )
+          .join("") +
+        L(
+          "M470 590V632M470 632l-16 6M470 632l14 6M530 590V632M530 632l-14 6M530 632l16 6",
+          C.gold,
+          6,
+        ),
+      'transform="translate(-390 -180)"',
+    ),
+  );

@@ -2,6 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+import os from "node:os";
 import sharp from "sharp";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -12,6 +14,12 @@ fs.mkdirSync(dir, { recursive: true });
 const KEEP_SVG = new Set(["arch-mask", "arch-line", "mandala-gold", "mandala-red"]);
 /** Output width in px. Everything else: twice its drawing size, capped at 1000. */
 const WIDTH = {
+  "lotus-ring-a": 560,
+  "lotus-ring-b": 560,
+  "lotus-ring-c": 560,
+  feather: 110,
+  "peacock-body": 300,
+  ganesha: 720,
   "hero-palace": 1700,
   "hero-city": 2000,
   "hero-hills": 1800,
@@ -39,6 +47,72 @@ const WIDTH = {
 };
 /** Low-alpha copies, so sections need no full-size opacity layer */
 const SOFT = { "pat-bandhani": 0.16, "pat-boota": 0.2, "pat-jali": 0.14, "pat-leheriya": 0.2 };
+/** Physical material per picture: relight.py gives it volume, light and grain */
+const MATERIAL = {
+  "hero-palace": "stone",
+  "hero-city": "stone",
+  "hero-baradari": "stone",
+  "hero-arch-tall": "stone",
+  "jharokha-frame": "stone",
+  "night-city": "stone",
+  "hero-hills": "land",
+  dunes: "sand",
+  "dune-front": "sand",
+  "gate-door": "wood",
+  boat: "wood",
+  elephant: "figure",
+  camel: "figure",
+  horse: "figure",
+  peacock: "figure",
+  parrot: "figure",
+  drummer: "figure",
+  shehnai: "figure",
+  dancer: "figure",
+  torchbearer: "figure",
+  bride: "portrait",
+  groom: "portrait",
+  mandap: "object",
+  lantern: "brass",
+  "lake-map": "paper",
+  "lotus-row": "flower",
+  toran: "flower",
+  "mala-string": "flower",
+  "bead-a": "flower",
+  "bead-b": "flower",
+  "bead-c": "flower",
+  "leaf-bead": "flower",
+  tassel: "brass",
+  "lotus-ring-a": "petal",
+  "lotus-ring-b": "petal",
+  "lotus-ring-c": "petal",
+  feather: "figure",
+  "peacock-body": "figure",
+  ganesha: "figure",
+  "border-kairi": "brass",
+  "border-lotus": "object",
+  scallop: "brass",
+  "corner-gold": "brass",
+  "sun-disc": "paper",
+};
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "relight-"));
+async function relit(svg, name, width, meta, material) {
+  const tile = /^(border-|scallop)/.test(name);
+  const input = path.join(tmp, `${name}-in.png`);
+  const output = path.join(tmp, `${name}.png`);
+  await sharp(svg, { density: Math.min(2400, Math.max(72, (72 * width * 2.2) / meta.width)) })
+    .resize({ width: width * 2 })
+    .png()
+    .toFile(input);
+  const k =
+    { elephant: 2.2, ganesha: 1.5, feather: 0.7, peacock: 1.6, parrot: 1 }[name] ??
+    (name.startsWith("emblem-") ? 1.15 : Math.max(0.6, Math.min(2.2, width / 480)));
+  execFileSync(
+    "python",
+    [path.join(here, "relight.py"), input, output, material, String(k), ...(tile ? ["tile"] : [])],
+    { stdio: "inherit" },
+  );
+  return sharp(output);
+}
 let total = 0;
 for (const file of fs.readdirSync(src).filter((f) => f.endsWith(".svg"))) {
   const name = file.slice(0, -4);
@@ -51,11 +125,18 @@ for (const file of fs.readdirSync(src).filter((f) => f.endsWith(".svg"))) {
   const pattern = /^(pat-|border-|scallop)/.test(name);
   const emblem = name.startsWith("emblem-");
   const width = WIDTH[name] ?? (emblem ? 420 : Math.min(1000, meta.width * 2));
-  const out = await sharp(svg, {
-    density: Math.min(2400, Math.max(72, (72 * width * 1.5) / meta.width)),
-  })
-    .resize({ width })
-    .webp(pattern ? { lossless: true } : { quality: 84, alphaQuality: 90, effort: 6 })
+  const material = MATERIAL[name] ?? (emblem ? "object" : null);
+  const picture = material
+    ? await relit(svg, name, width, meta, material)
+    : sharp(svg, { density: Math.min(2400, Math.max(72, (72 * width * 1.5) / meta.width)) }).resize(
+        { width },
+      );
+  const out = await picture
+    .webp(
+      pattern && !material
+        ? { lossless: true }
+        : { quality: material ? 74 : 84, alphaQuality: 84, effort: 6 },
+    )
     .toBuffer();
   fs.writeFileSync(path.join(dir, `${name}.webp`), out);
   // phones decode a lighter copy

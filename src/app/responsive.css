@@ -10,8 +10,7 @@
     top: 33svh;
     width: min(76vw, 45svh);
   }
-  .hero-palace,
-  .hero-reflect {
+  .hero-palace {
     width: min(150vw, 84svh);
   }
   .hero-arch.wide {
@@ -23,17 +22,19 @@
   }
   .hero-toran {
     top: 11vw;
-    width: 64vw;
+    width: 68vw;
+    height: 36vw;
   }
   .hero-mala {
-    top: 50vw;
-    width: 6.4vw;
+    top: 48vw;
+    width: 9vw;
+    height: 78vw;
   }
   .hero-mala.a {
-    margin-left: -41vw;
+    margin-left: -42vw;
   }
   .hero-mala.b {
-    margin-left: 34.6vw;
+    margin-left: 33vw;
   }
   .hero-peacock {
     width: 27vw;

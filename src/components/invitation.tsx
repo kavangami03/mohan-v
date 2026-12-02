@@ -9,8 +9,7 @@ import { Hero } from "@/components/sections/hero";
 import { Countdown, Couple, Invocation, Letter } from "@/components/sections/opening";
 import { PROGRAMME } from "@/components/sections/programme";
 import { ui, wedding } from "@/content/wedding";
-import { ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { Raag } from "@/lib/raag";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const SECTIONS = [
   Invocation,
@@ -102,42 +101,50 @@ function TopBar() {
 function MusicButton() {
   const { lang } = useInvite();
   const [on, setOn] = useState(false);
-  const raag = useRef<Raag | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    const pause = () => {
-      if (!document.hidden) return;
-      raag.current?.stop();
-      audio.current?.pause();
-      setOn(false);
+    const fade = (to: number, seconds: number, then?: () => void) => {
+      const el = audio.current;
+      if (!el) return;
+      gsap.killTweensOf(el);
+      gsap.to(el, { volume: to, duration: seconds, ease: "none", onComplete: then });
     };
-    document.addEventListener("visibilitychange", pause);
+    const play = () => {
+      audio.current ??= Object.assign(new Audio(wedding.music.src), { loop: true, volume: 0 });
+      audio.current.play().then(
+        () => {
+          setOn(true);
+          fade(0.6, 2.4);
+        },
+        () => setOn(false), // the browser wants a tap first
+      );
+    };
+    const stop = (seconds = 0.6) => {
+      setOn(false);
+      fade(0, seconds, () => audio.current?.pause());
+    };
+    const onToggle = () => (audio.current && !audio.current.paused ? stop() : play());
+    const onOpen = () => wedding.music.autoplay && play();
+    const onHide = () => {
+      if (document.hidden && audio.current && !audio.current.paused) stop(0.1);
+    };
+    window.addEventListener("invite:music", onToggle);
+    window.addEventListener("invite:enter", onOpen);
+    document.addEventListener("visibilitychange", onHide);
     return () => {
-      document.removeEventListener("visibilitychange", pause);
-      raag.current?.stop();
+      window.removeEventListener("invite:music", onToggle);
+      window.removeEventListener("invite:enter", onOpen);
+      document.removeEventListener("visibilitychange", onHide);
       audio.current?.pause();
     };
   }, []);
 
-  function toggle() {
-    const next = !on;
-    if (wedding.music.src) {
-      audio.current ??= Object.assign(new Audio(wedding.music.src), { loop: true, volume: 0.6 });
-      if (next) void audio.current.play();
-      else audio.current.pause();
-    } else {
-      raag.current ??= new Raag();
-      if (next) void raag.current.start();
-      else raag.current.stop();
-    }
-    setOn(next);
-  }
   return (
     <button
       type="button"
       className="bar-btn music"
-      onClick={toggle}
+      onClick={() => window.dispatchEvent(new Event("invite:music"))}
       aria-pressed={on}
       aria-label={ui.music[lang][on ? 1 : 0]}
       data-on={on}
