@@ -91,13 +91,14 @@ export function Hero() {
     >
       <div className="hero-sticky">
         <div className="hero-scene">
+          <Art name="birds" className="hero-birds" eager w={400} h={160} />
           <div className="hero-sun">
             <Art name="sun-rays" className="hero-rays" eager w={800} h={800} />
-            <Art name="sun-disc" className="hero-disc" eager w={400} h={400} />
+            <Art name="name-plate" className="hero-disc" eager w={600} h={600} />
           </div>
-          <Art name="birds" className="hero-birds" eager w={400} h={160} />
           <Art name="hero-hills" className="hero-hills" eager w={2400} h={600} />
           <Art name="hero-city" className="hero-city" eager w={2400} h={640} />
+          <div className="hero-haze" aria-hidden="true" />
           <div className="hero-lake">
             <Lake />
           </div>

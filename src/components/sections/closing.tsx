@@ -136,7 +136,7 @@ export function Rsvp() {
   return (
     <Section id="rsvp" className="rsvp">
       <div className="rsvp-pattern" aria-hidden="true" />
-      <Art name="emblem-thali" className="rsvp-thali" w={400} h={400} />
+      <Art name="emblem-thali" className="rsvp-thali" w={600} h={600} />
       <Heading title={t(ui.rsvp)} sub={t(ui.rsvpSub)} />
       <div className="rsvp-grid">
         {wedding.rsvp.map((r) => (
@@ -210,7 +210,7 @@ export function Closing() {
       </div>
       <div className="end-sun" aria-hidden="true">
         <Art name="sun-rays" w={800} h={800} />
-        <Art name="sun-disc" w={400} h={400} />
+        <Art name="name-plate" w={600} h={600} />
       </div>
       <div className="end-text">
         <p className="end-thanks" data-r>

@@ -14,6 +14,7 @@ fs.mkdirSync(dir, { recursive: true });
 const KEEP_SVG = new Set(["arch-mask", "arch-line", "mandala-gold", "mandala-red"]);
 /** Output width in px. Everything else: twice its drawing size, capped at 1000. */
 const WIDTH = {
+  "name-plate": 820,
   "lotus-ring-a": 560,
   "lotus-ring-b": 560,
   "lotus-ring-c": 560,
@@ -49,13 +50,13 @@ const WIDTH = {
 const SOFT = { "pat-bandhani": 0.16, "pat-boota": 0.2, "pat-jali": 0.14, "pat-leheriya": 0.2 };
 /** Physical material per picture: relight.py gives it volume, light and grain */
 const MATERIAL = {
-  "hero-palace": "stone",
-  "hero-city": "stone",
+  "hero-palace": "stone-soft",
+  "hero-city": "stone-soft",
   "hero-baradari": "stone",
   "hero-arch-tall": "stone",
   "jharokha-frame": "stone",
   "night-city": "stone",
-  "hero-hills": "land",
+  "hero-hills": "haze",
   dunes: "sand",
   "dune-front": "sand",
   "gate-door": "wood",
@@ -82,6 +83,7 @@ const MATERIAL = {
   "bead-c": "flower",
   "leaf-bead": "flower",
   tassel: "brass",
+  "name-plate": "plate",
   "lotus-ring-a": "petal",
   "lotus-ring-b": "petal",
   "lotus-ring-c": "petal",

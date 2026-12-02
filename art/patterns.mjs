@@ -169,11 +169,11 @@ export const sunRays = () =>
   svg(
     800,
     800,
-    `<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffde8c" stop-opacity=".95"/><stop offset=".45" stop-color="#ffcf78" stop-opacity=".45"/><stop offset="1" stop-color="#ffc878" stop-opacity="0"/></radialGradient></defs><circle cx="400" cy="400" r="400" fill="url(#glow)"/>` +
+    `<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffe7b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffcf78" stop-opacity=".45"/><stop offset="1" stop-color="#ffc878" stop-opacity="0"/></radialGradient></defs><circle cx="400" cy="400" r="400" fill="url(#glow)"/>` +
       times(32, (i) =>
         P(
           i % 2 ? "M392 400L400 24L408 400Z" : "M384 400Q372 180 400 96Q428 180 416 400Z",
-          i % 2 ? C.haldi : C.marigold,
+          i % 2 ? "#fadb9f" : "#f6c582",
           `transform="rotate(${i * 11.25} 400 400)"`,
         ),
       ),
@@ -186,4 +186,21 @@ export const sunDisc = () =>
       O(200, 200, 180, C.haldi) +
       `<circle cx="200" cy="200" r="164" fill="none" stroke="${C.kesar}" stroke-width="4" stroke-dasharray=".1 12" stroke-linecap="round"/>` +
       mandala(200, 200, 140, { a: "#f2ab2e", b: "#f5b638", sw: 2, k: 24 }),
+  );
+
+/** Calm ivory plate for the couple's names: fine gold rim, a faint mandala only at the edge */
+export const namePlate = () =>
+  svg(
+    600,
+    600,
+    `<defs><radialGradient id="ivory" cx="45%" cy="40%" r="62%"><stop offset="0" stop-color="#fffbf3"/><stop offset=".7" stop-color="#fbf0dc"/><stop offset="1" stop-color="#f1dcb6"/></radialGradient></defs>` +
+      O(300, 300, 296, C.goldD) +
+      O(300, 300, 290, C.gold) +
+      O(300, 300, 280, C.goldL) +
+      O(300, 300, 272, C.goldD) +
+      O(300, 300, 268, "url(#ivory)") +
+      `<circle cx="300" cy="300" r="284.5" fill="none" stroke="${C.ivory}" stroke-width="3.6" stroke-dasharray=".1 14.9" stroke-linecap="round"/>` +
+      G(mandala(300, 300, 262, { a: "#d9a85a", b: "#e8c27e", sw: 1.6, k: 32 }), 'opacity=".2"') +
+      O(300, 300, 214, "url(#ivory)") +
+      `<circle cx="300" cy="300" r="214" fill="none" stroke="${C.gold}" stroke-width="1.6" opacity=".55"/>`,
   );

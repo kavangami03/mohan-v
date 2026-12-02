@@ -18,6 +18,9 @@ MATERIALS = {
     "figure": dict(radii=(5, 26), depth=1.0, spec=0.16, crease=0.26, grain=0.022, tex="cloth"),
     "flower": dict(radii=(3, 9), depth=1.25, spec=0.14, crease=0.34, grain=0.02, tex=None),
     "object": dict(radii=(5, 20), depth=1.15, spec=0.28, crease=0.30, grain=0.018, tex=None),
+    "stone-soft": dict(radii=(2.5, 9), depth=0.95, spec=0.08, crease=0.24, grain=0.012, tex="stone-soft"),
+    "haze": dict(radii=(16, 90), depth=0.45, spec=0.02, crease=0.07, grain=0.01, tex=None),
+    "plate": dict(radii=(3, 12), depth=0.55, spec=0.12, crease=0.09, grain=0.006, tex=None),
     "land": dict(radii=(10, 60), depth=0.9, spec=0.03, crease=0.16, grain=0.05, tex="rock"),
     "sand": dict(radii=(16, 110), depth=0.8, spec=0.02, crease=0.06, grain=0.06, tex="sand"),
     "petal": dict(radii=(5, 22), depth=0.9, spec=0.10, crease=0.15, grain=0.015, tex=None),
@@ -87,6 +90,8 @@ def relight(rgba, mat, k):
     if m["tex"] == "stone":
         tex = fbm((h, w), 46 * k, 11) * 0.030 + fbm((h, w), 5 * k, 5, 2) * 0.022
         rough = fbm((h, w), 4 * k, 3, 2) * 0.3 * k
+    elif m["tex"] == "stone-soft":
+        tex = fbm((h, w), 60 * k, 11) * 0.014
     elif m["tex"] == "wood":
         grain = fbm((h, w), 5 * k, 21, 4, aspect=26)
         tex = grain * 0.075 + fbm((h, w), 120 * k, 8) * 0.05

@@ -12,7 +12,7 @@ import { digits, type Lang } from "@/lib/format";
 import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const DIYAS = [0, 1, 2, 3, 4, 5, 6];
-const PRELOAD = ["hero-palace", "hero-city", "hero-hills", "sun-disc", "sun-rays", "toran"];
+const PRELOAD = ["hero-palace", "hero-city", "hero-hills", "name-plate", "sun-rays", "toran"];
 
 /** Waits for fonts and the first scene's artwork, but never longer than `max` ms */
 function assetsReady(max = 5000) {

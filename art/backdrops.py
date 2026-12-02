@@ -27,7 +27,7 @@ def grad(h, w, stops):
     return np.repeat(g[:, None, :], w, axis=1).astype(np.float32)
 
 
-def clouds(base, seed, light, shadow, cover, strength, flat=0.34):
+def clouds(base, seed, light, shadow, cover, strength, flat=0.34, soft=0):
     h, w = base.shape[:2]
     warp = fbm(h, w, 260, seed + 50) * 60
     d = fbm(h, w, 420, seed, aspect=flat)
@@ -35,6 +35,8 @@ def clouds(base, seed, light, shadow, cover, strength, flat=0.34):
     d = cv2.remap(d, xx + warp, yy + warp * 0.4, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     dens = np.clip((d - cover) * 3.2, 0, 1)
     dens = dens * dens * (3 - 2 * dens)
+    if soft:  # hazy, out-of-focus edges
+        dens = cv2.GaussianBlur(dens, (0, 0), soft)
     # light from below (low sun): compare density with the sample towards the sun
     lit = np.clip(0.5 + (d - cv2.GaussianBlur(np.roll(d, -18, axis=0), (0, 0), 14)) * 2.6, 0, 1)[..., None]
     col = np.array(shadow, np.float32) * (1 - lit) + np.array(light, np.float32) * lit
@@ -46,14 +48,15 @@ def save(name, img, q=80):
     cv2.imwrite(f"{out}/{name}.webp", np.clip(img, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, q])
 
 
-# golden hour over the lake
+# calm dawn over the lake: soft enough for text to sit on
 H, W = 1100, 1800
-sky = grad(H, W, [(0, "#c9583a"), (0.22, "#ea8d4c"), (0.45, "#f8bd7c"), (0.65, "#fde0b0"), (1, "#fff0d2")])
+sky = grad(H, W, [(0, "#e2a596"), (0.3, "#f1c3a6"), (0.55, "#f9ddc0"), (0.8, "#fcecd6"), (1, "#fff5e6")])
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-glow = np.exp(-(((xx - W / 2) / 520) ** 2 + ((yy - H * 0.42) / 360) ** 2))[..., None]
-sky = sky * (1 - glow * 0.75) + np.array([170, 226, 255], np.float32) * glow * 0.75
-sky = clouds(sky, 3, (190, 225, 255), (110, 120, 205), 0.12, 0.62)
-sky = clouds(sky, 19, (215, 238, 255), (140, 150, 225), 0.2, 0.5, flat=0.18)
+glow = np.exp(-(((xx - W / 2) / 560) ** 2 + ((yy - H * 0.4) / 380) ** 2))[..., None]
+sky = sky * (1 - glow * 0.55) + np.array([206, 238, 255], np.float32) * glow * 0.55
+sky = clouds(sky, 3, (232, 244, 255), (196, 186, 230), 0.16, 0.34, soft=7)
+sky = clouds(sky, 19, (240, 248, 255), (205, 196, 236), 0.24, 0.26, flat=0.18, soft=9)
+sky = cv2.GaussianBlur(sky, (0, 0), 1.2)
 save("sky-golden", sky)
 
 # dusk over the desert
