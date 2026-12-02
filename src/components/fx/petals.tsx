@@ -172,7 +172,8 @@ export function Petals() {
           if (
             ambient &&
             nearTop &&
-            spawn > 16 &&
+            spawn > 26 &&
+            petals.length < 22 &&
             document.documentElement.dataset.gate === undefined
           ) {
             spawn = 0;

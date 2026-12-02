@@ -29,7 +29,7 @@ export function Hero() {
               trigger: root.current,
               start: "top top",
               end: "bottom bottom",
-              scrub: 0.9,
+              scrub: 1.3,
               invalidateOnRefresh: true,
             },
           })

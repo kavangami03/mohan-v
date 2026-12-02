@@ -16,7 +16,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   );
   if (native) return <>{children}</>;
   return (
-    <ReactLenis root options={{ autoRaf: false, lerp: 0.09, smoothWheel: true, anchors: true }}>
+    <ReactLenis root options={{ autoRaf: false, lerp: 0.08, smoothWheel: true, anchors: true }}>
       <LenisGsapBridge />
       {children}
     </ReactLenis>

@@ -169,13 +169,14 @@ export const sunRays = () =>
   svg(
     800,
     800,
-    times(32, (i) =>
-      P(
-        i % 2 ? "M392 400L400 24L408 400Z" : "M384 400Q372 180 400 96Q428 180 416 400Z",
-        i % 2 ? C.haldi : C.marigold,
-        `transform="rotate(${i * 11.25} 400 400)"`,
+    `<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffde8c" stop-opacity=".95"/><stop offset=".45" stop-color="#ffcf78" stop-opacity=".45"/><stop offset="1" stop-color="#ffc878" stop-opacity="0"/></radialGradient></defs><circle cx="400" cy="400" r="400" fill="url(#glow)"/>` +
+      times(32, (i) =>
+        P(
+          i % 2 ? "M392 400L400 24L408 400Z" : "M384 400Q372 180 400 96Q428 180 416 400Z",
+          i % 2 ? C.haldi : C.marigold,
+          `transform="rotate(${i * 11.25} 400 400)"`,
+        ),
       ),
-    ),
   );
 export const sunDisc = () =>
   svg(

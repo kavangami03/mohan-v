@@ -171,7 +171,7 @@ export function Closing() {
   useLazyGSAP(() => {
     const q = gsap.utils.selector(root);
     gsap.matchMedia().add(mq.motion, () => {
-      const st = { trigger: root.current, start: "top 75%", end: "bottom bottom", scrub: 0.9 };
+      const st = { trigger: root.current, start: "top 75%", end: "bottom bottom", scrub: 1.2 };
       gsap.from(q(".end-ele.l"), { xPercent: -70, ease: "none", scrollTrigger: st });
       gsap.from(q(".end-ele.r"), { xPercent: 70, ease: "none", scrollTrigger: st });
       gsap.from(q(".end-sun"), { y: 220, ease: "none", scrollTrigger: st });

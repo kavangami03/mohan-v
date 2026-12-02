@@ -27,7 +27,7 @@ export function Invocation() {
             trigger: q(".inv-ganesha"),
             start: "top 88%",
             end: "center 42%",
-            scrub: 0.8,
+            scrub: 1.1,
           },
         })
         .from(q(".gl"), { drawSVG: "0%", duration: 1, stagger: 0.02 })
@@ -97,7 +97,7 @@ export function Letter() {
             trigger: root.current,
             start: "top 62%",
             end: () => `+=${paper.offsetHeight * 0.82}`,
-            scrub: 0.8,
+            scrub: 1.1,
             invalidateOnRefresh: true,
           },
         })

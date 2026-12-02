@@ -231,7 +231,7 @@ function BaraatWalk({ ev }: { ev: WeddingEvent }) {
             trigger: root.current,
             start: "top top",
             end: "bottom bottom",
-            scrub: 0.8,
+            scrub: 1.2,
             invalidateOnRefresh: true,
           },
         })
