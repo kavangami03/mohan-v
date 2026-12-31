@@ -1,191 +1,147 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Garland } from "@/components/fx/garland";
 import { useInvite } from "@/components/providers/invite";
-import { Art, Heading, PinIcon, Section, useReveals } from "@/components/ui";
-import { ui, wedding } from "@/content/wedding";
-import { digits, fmtDate, mapsLink } from "@/lib/format";
-import { gsap, mq } from "@/lib/gsap";
-import { useLazyGSAP } from "@/lib/lazy-motion";
+import { Photo, PhoneIcon, PinIcon, Section, useReveals } from "@/components/ui";
+import { ui, wedding, type Contact, type FamilyGroup } from "@/content/wedding";
+import { fmtDate, fmtPhone, fmtWeekday, mapsLink } from "@/lib/format";
 
-/* ── Illustrated map with one link per place ── */
+/* ── The three places on the card ── */
 export function Venues() {
-  const { t, lang } = useInvite();
-  const root = useRef<HTMLDivElement>(null);
-  useLazyGSAP(() => {
-    const q = gsap.utils.selector(root);
-    gsap.matchMedia().add(mq.motion, () => {
-      gsap.from(q(".map-pin"), {
-        y: -90,
-        autoAlpha: 0,
-        duration: 0.9,
-        stagger: 0.16,
-        ease: "bounce.out",
-        scrollTrigger: { trigger: q(".map"), start: "top 60%" },
-      });
-    });
-  }, root);
+  const { t } = useInvite();
   return (
-    <Section id="venues" className="venues">
-      <div className="border-strip" aria-hidden="true" />
-      <Heading title={t(ui.venues)} sub={t(ui.venuesSub)} />
-      <div className="venues-grid" ref={root}>
-        <div className="map" data-r>
-          <Art name="lake-map" className="map-img" w={1200} h={1400} />
-          {wedding.venues.map((v, i) => (
-            <a
-              key={v.id}
-              className="map-pin"
-              style={{ left: `${v.pin[0]}%`, top: `${v.pin[1]}%` }}
-              href={mapsLink(v)}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${t(v.name)}: ${t(ui.directions)}`}
-            >
-              <svg viewBox="0 0 60 80" aria-hidden="true">
-                <path
-                  d="M30 2C13 2 3 14 3 29C3 50 30 78 30 78S57 50 57 29C57 14 47 2 30 2Z"
-                  fill="var(--c-sindoor)"
-                  stroke="var(--c-gold-l)"
-                  strokeWidth="3"
-                />
-              </svg>
-              <span>{digits(i + 1, lang)}</span>
+    <Section id="venues" className="venues" labelledBy="venues-t">
+      <h2 id="venues-t" data-title>
+        {t(ui.venues)}
+      </h2>
+      <ul className="venue-list">
+        {wedding.venues.map((v) => (
+          <li key={v.id} data-r>
+            <h3>{t(v.label)}</h3>
+            <address>
+              <b>{t(v.name)}</b>
+              {t(v.address)}
+            </address>
+            <a className="btn" href={mapsLink(v)} target="_blank" rel="noopener noreferrer">
+              <PinIcon />
+              {t(ui.directions)}
+              <span className="sr-only">: {t(v.label)}</span>
             </a>
-          ))}
-        </div>
-        <div className="venue-col">
-          <ol className="venue-list">
-            {wedding.venues.map((v, i) => (
-              <li key={v.id} data-r>
-                <a href={mapsLink(v)} target="_blank" rel="noopener noreferrer">
-                  <span className="venue-no">{digits(i + 1, lang)}</span>
-                  <span className="venue-txt">
-                    <b>{t(v.name)}</b>
-                    <span>{t(v.note)}</span>
-                    <span>{t(v.address)}</span>
-                    <u>
-                      <PinIcon />
-                      {t(ui.directions)}
-                    </u>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ol>
-          <div className="travel" data-r>
-            <h3>{t(ui.travel)}</h3>
-            <ul>
-              {wedding.travel.map((tr) => (
-                <li key={tr.id}>
-                  <a href={mapsLink(tr)} target="_blank" rel="noopener noreferrer">
-                    <span>{t(tr.label)}</span>
-                    <b>{t(tr.name)}</b>
-                    <PinIcon />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }
 
 /* ── Families and the children's manuhaar ── */
-export function Family() {
+function Names({ group }: { group: FamilyGroup }) {
   const { t } = useInvite();
   return (
-    <Section className="family">
-      <div className="awning green" aria-hidden="true" />
-      <div className="family-mandala" aria-hidden="true">
-        <div data-spin="70">
-          <Art name="mandala-red" w={800} h={800} />
-        </div>
-      </div>
-      <Heading title={t(ui.family)} />
-      <div className="family-grid">
-        {wedding.family.map((f) => (
-          <div key={f.id} className="family-one" data-r>
-            <h3>{t(f.label)}</h3>
-            <ul>
-              {f.names.map((n) => (
-                <li key={n.en}>{t(n)}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-      <figure className="kids" data-r>
-        <Art name="parrot" className="kids-parrot" w={200} h={260} />
-        <figcaption>{t(wedding.children.title)}</figcaption>
-        <blockquote>{t(wedding.children.text)}</blockquote>
-        <p>{t(wedding.children.names)}</p>
-      </figure>
-    </Section>
+    <ul>
+      {group.names.map((n) => (
+        <li key={n.name.en}>
+          {t(n.name)}
+          {n.place ? <span> ({t(n.place)})</span> : null}
+        </li>
+      ))}
+    </ul>
   );
 }
 
-/* ── Reply ── */
-export function Rsvp() {
-  const { t, lang } = useInvite();
-  const { groom, bride } = wedding.couple;
-  const text = `${t(ui.rsvpMessage)} ${t(groom.name)} ${t(ui.weds)} ${t(bride.name)}`;
+export function Family() {
+  const { t } = useInvite();
+  const [hosts, ...groups] = wedding.family;
+  const { children } = wedding;
   return (
-    <Section id="rsvp" className="rsvp">
-      <div className="rsvp-pattern" aria-hidden="true" />
-      <Art name="emblem-thali" className="rsvp-thali" w={600} h={600} />
-      <Heading title={t(ui.rsvp)} sub={t(ui.rsvpSub)} />
-      <div className="rsvp-grid">
-        {wedding.rsvp.map((r) => (
-          <div key={r.id} className="rsvp-card" data-r>
-            <p>{t(r.label)}</p>
-            <h3>{t(r.name)}</h3>
-            <a
-              className="btn"
-              href={`https://wa.me/${r.phone}?text=${encodeURIComponent(text)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t(ui.whatsapp)}
-            </a>
-            <a className="btn ghost" href={`tel:+${r.phone}`} lang={lang}>
-              {t(ui.call)}
-            </a>
+    <>
+      <Section className="family" labelledBy="family-t">
+        <div className="family-hosts">
+          <h2 id="family-t" data-title>
+            {t(hosts.label)}
+          </h2>
+          <div data-r>
+            <Names group={hosts} />
           </div>
-        ))}
+        </div>
+        <div className="family-grid">
+          {groups.map((g) => (
+            <div key={g.id} className={`family-one ${g.id}`} data-r>
+              <h3>{t(g.label)}</h3>
+              <Names group={g} />
+            </div>
+          ))}
+        </div>
+      </Section>
+      <Section className="kids" labelledBy="kids-t">
+        <div className="kids-photo">
+          <Photo name="marigolds" sizes="100vw" />
+        </div>
+        <div className="kids-card" data-r>
+          <h2 id="kids-t">{t(children.title)}</h2>
+          <blockquote>{t(children.text)}</blockquote>
+          <p>{t(children.names)}</p>
+          <h3>{t(children.alsoTitle)}</h3>
+          <p>{t(children.alsoNames)}</p>
+        </div>
+      </Section>
+    </>
+  );
+}
+
+/* ── The host and the family's businesses ── */
+function Calls({ contact }: { contact: Contact }) {
+  const { t } = useInvite();
+  return (
+    <p className="calls">
+      {contact.phones.map((phone) => (
+        <a key={phone} className="btn line" href={`tel:+91${phone}`}>
+          <PhoneIcon />
+          <span className="sr-only">
+            {t(ui.call)}: {t(contact.name)},{" "}
+          </span>
+          {fmtPhone(phone)}
+        </a>
+      ))}
+    </p>
+  );
+}
+
+export function Host() {
+  const { t } = useInvite();
+  const { host, firms } = wedding;
+  return (
+    <Section id="host" className="host" labelledBy="host-t">
+      <div className="host-main" data-r>
+        <h2 id="host-t">{t(ui.host)}</h2>
+        <p className="host-name">{t(host.name)}</p>
+        <address>{t(host.address)}</address>
+        <Calls contact={host} />
+      </div>
+      <div className="host-firms" data-r>
+        <h3>{t(ui.firms)}</h3>
+        <ul>
+          {firms.map((firm) => (
+            <li key={firm.id}>
+              <h4>{t(firm.name)}</h4>
+              <address>{t(firm.address)}</address>
+              <Calls contact={firm} />
+            </li>
+          ))}
+        </ul>
       </div>
     </Section>
   );
 }
 
-/* ── Goodbye: elephants bow in the dunes at dusk ── */
+/* ── Goodbye: one lamp among the petals ── */
 export function Closing() {
   const { t, lang } = useInvite();
   const root = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState(false);
   const { groom, bride } = wedding.couple;
+  const { credit } = wedding.music;
   useReveals(root);
-  useLazyGSAP(() => {
-    const q = gsap.utils.selector(root);
-    gsap.matchMedia().add(mq.motion, () => {
-      const st = { trigger: root.current, start: "top 75%", end: "bottom bottom", scrub: 1.2 };
-      gsap.from(q(".end-ele.l"), { xPercent: -70, ease: "none", scrollTrigger: st });
-      gsap.from(q(".end-ele.r"), { xPercent: 70, ease: "none", scrollTrigger: st });
-      gsap.from(q(".end-sun"), { y: 220, ease: "none", scrollTrigger: st });
-      gsap.from(q(".end-palace"), { yPercent: 30, ease: "none", scrollTrigger: st });
-      gsap.timeline({
-        scrollTrigger: {
-          trigger: root.current,
-          start: "top 30%",
-          once: true,
-          onEnter: () => window.dispatchEvent(new Event("invite:burst")),
-        },
-      });
-    });
-  }, root);
   async function share() {
     const data = {
       title: document.title,
@@ -205,44 +161,33 @@ export function Closing() {
   }
   return (
     <footer ref={root} className="end">
-      <div className="end-torans">
-        <Garland swag={290} />
+      <div className="end-photo">
+        <Photo name="closing-diya" sizes="(max-aspect-ratio: 4/5) 80vh, 100vw" />
       </div>
-      <div className="end-sun" aria-hidden="true">
-        <Art name="sun-rays" w={800} h={800} />
-        <Art name="name-plate" w={600} h={600} />
-      </div>
-      <div className="end-text">
-        <p className="end-thanks" data-r>
-          {t(ui.thanks)}
-        </p>
+      <div className="end-in">
         <p className="end-big" data-title>
-          {t(ui.padharo)}
+          {t(ui.comeAlong)}
         </p>
         <p className="end-names" data-r>
           {t(groom.name)} {t(ui.weds)} {t(bride.name)}
+          <span>
+            {fmtWeekday(wedding.muhurat.start, lang)}, {fmtDate(wedding.muhurat.start, lang)}
+          </span>
         </p>
-        <button type="button" className="btn" onClick={share} data-r>
-          <span aria-live="polite">{copied ? t(ui.copied) : t(ui.share)}</span>
-        </button>
-      </div>
-      <div className="end-scene" aria-hidden="true">
-        <Art name="hero-palace" className="end-palace" w={1900} h={970} />
-        <Art name="dunes" className="end-dunes" w={2400} h={500} />
-        <Art name="elephant" className="end-ele l" w={1536} h={1400} />
-        <div className="end-flip">
-          <Art name="elephant" className="end-ele r" w={1536} h={1400} />
+        <div data-r>
+          <button type="button" className="btn gold" onClick={share}>
+            <span aria-live="polite">{copied ? t(ui.copied) : t(ui.share)}</span>
+          </button>
         </div>
       </div>
-      {wedding.music.credit ? (
+      {credit ? (
         <p className="end-credit">
-          {lang === "en" ? "Music" : "संगीत"}:{" "}
-          <a href={wedding.music.credit.href} target="_blank" rel="noopener noreferrer">
-            {wedding.music.credit.text}
+          {t(ui.musicBy)}:{" "}
+          <a href={credit.href} target="_blank" rel="noopener noreferrer">
+            {credit.text}
           </a>
         </p>
       ) : null}
-      <div className="border-strip" aria-hidden="true" />
     </footer>
   );
 }

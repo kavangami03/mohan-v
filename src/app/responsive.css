@@ -1,169 +1,157 @@
 /* Desktop-first overrides in the 16 fixed kavan breakpoints. Type and spacing are fluid, so only layout changes live here. */
 
-/* Portrait screens get the tall single archway instead of the five-bay pavilion */
+/* Portrait screens: the names stack, and the photo sits lower so both hands stay in view */
 @media (max-aspect-ratio: 4/5) {
-  .hero-sun {
-    top: 33svh;
-    width: min(82vw, 47svh);
+  .hero-photo {
+    top: 24svh;
   }
-  .hero-names {
-    top: 33svh;
-    width: min(76vw, 45svh);
+  .hero-photo::after {
+    background: linear-gradient(
+      to bottom,
+      var(--c-night) 0%,
+      rgb(21 10 16 / 0.35) 34%,
+      rgb(21 10 16 / 0) 62%,
+      rgb(21 10 16 / 0.92) 100%
+    );
   }
-  .hero-palace {
-    width: min(150vw, 84svh);
+  .end-big {
+    max-width: 11em;
   }
-  .hero-arch.wide {
-    display: none;
+  .end-photo {
+    top: 26%;
   }
-  .hero-arch.tall,
-  .hero-floor {
-    display: block;
+  .end-photo::after {
+    background: linear-gradient(
+      to bottom,
+      var(--c-night) 0%,
+      rgb(21 10 16 / 0) 20% 72%,
+      rgb(21 10 16 / 0.92) 100%
+    );
   }
-  .hero-toran {
-    top: 11vw;
-    width: 68vw;
-    height: 36vw;
+  .hero h1 {
+    flex-direction: column;
+    align-items: center;
+    font-size: clamp(3.75rem, min(19vw, 11svh), 9rem);
+    line-height: 1.02;
   }
-  .hero-mala {
-    top: 48vw;
-    width: 9vw;
-    height: 78vw;
+  :lang(hi) .hero h1 {
+    line-height: 1.16;
   }
-  .hero-mala.a {
-    margin-left: -42vw;
-  }
-  .hero-mala.b {
-    margin-left: 33vw;
-  }
-  .hero-peacock {
-    width: 27vw;
-    bottom: 30px;
-  }
-  .hero-peacock.l {
-    margin-left: -50vw;
-  }
-  .hero-peacock.r {
-    margin-left: 23vw;
+  .hero-when {
+    flex-direction: column;
+    align-items: center;
   }
 }
 
 @media (max-width: 1199px) {
-  .day-head {
-    top: 4.5rem;
+  .venue-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .venue-list h3 {
+    grid-column: 1 / -1;
   }
 }
 
 @media (max-width: 991px) {
-  /* family stack */
+  .family-hosts,
+  .host .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .family-grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .day-grid,
-  .venues-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .day-head {
-    position: relative;
-    top: 0;
-  }
-  .day-list,
-  .venue-col {
-    width: 100%;
-    max-width: 44rem;
-    margin-inline: auto;
-  }
-  .map {
-    width: 100%;
-    max-width: 40rem;
-    margin-inline: auto;
+  .family-one:is(.ashish, .swagat, .jamai, .bhua, .nanihal) {
+    grid-column: auto;
   }
 }
 
 @media (max-width: 767px) {
-  .gate-door.l,
-  .gate-door-face {
-    background-image: url("/art/gate-door-sm.webp");
+  .letter-top,
+  .pair,
+  .day {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .hero-arch.tall {
-    background-image: url("/art/hero-arch-tall-sm.webp");
+  .letter-top,
+  .deities {
+    justify-items: center;
+    text-align: center;
   }
-  .couple-row {
+  .arch {
+    width: min(74vw, 20rem);
+  }
+  .deities {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .verse {
+    padding: 1rem 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--c-gold);
+  }
+  .pair {
+    gap: 0.75rem;
+  }
+  /* one date bar per day; it stays on top while that day's events scroll by */
+  .day {
+    gap: 0;
+    padding-block: 0 1.75rem;
+  }
+  .day-head {
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 0.9rem;
+    background: var(--c-maroon-9);
+  }
+  .day-head b {
+    font-size: 3.75rem;
+  }
+  .day-head > span {
+    margin-top: 0;
+    line-height: 1.35;
+  }
+  .evs {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
+    margin-top: 0.5rem;
   }
-  .jh {
-    width: min(84%, 22rem);
+  /* photo beside text, so a whole day fits on one screen */
+  .ev,
+  .ev:only-child {
+    display: grid;
+    grid-template-columns: 34% minmax(0, 1fr);
+    align-items: start;
+    gap: 1.1rem;
   }
-  .knot {
-    position: static;
-    order: 1;
-    translate: none;
-    margin: 0 auto;
-    width: 9.5rem;
+  .ev-text {
+    margin-top: 0;
+    align-self: center;
   }
-  .couple-one.bride {
-    order: 2;
-  }
-  .family-grid,
-  .rsvp-grid {
+  .venue-list li {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
   }
-  .sg-lamp:nth-child(n + 6) {
-    display: none;
-  }
-  .gate-lamp {
-    display: none;
+  .venue-list .btn {
+    margin-top: 0.5rem;
   }
 }
 
 @media (max-width: 575px) {
-  .ev {
+  .family-hosts ul {
+    columns: 1;
+  }
+  .family-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    justify-items: center;
   }
-  .ev-emblem {
-    width: 7rem;
-    margin-bottom: -2.4rem;
-    z-index: 1;
-  }
-  .ev-card {
+  .hero-cta {
     width: 100%;
-    padding-top: 3.4rem;
-    text-align: center;
   }
-  .ev-venue {
-    text-align: left;
-  }
-  .ev-meta {
-    justify-content: center;
-  }
-  .day-thread {
-    left: 50%;
-  }
-  .count-cells {
-    gap: 0.4rem;
-  }
-  .day-deco.parrot {
-    display: none;
-  }
-  .sg-floor .sg-dancer:first-child,
-  .sg-floor .sg-dancer:last-child {
-    width: 17vw;
-  }
-  .sg-floor .sg-dancer {
-    width: 21vw;
-  }
-  .sg-floor .sg-dancer.big {
-    width: 27vw;
-  }
-  .sg-floor .sg-dancer:nth-child(4) {
-    display: none;
-  }
-  .end-ele {
-    width: 38vw;
-    left: -3%;
+  .hero-cta .btn,
+  .host-main .calls .btn {
+    flex: 1 1 0;
+    padding-inline: 0.75rem;
+    white-space: nowrap;
   }
 }
 
@@ -174,16 +162,15 @@
 }
 
 @media (max-width: 374px) {
-  .gate-langs {
-    gap: 0.6rem;
+  .ev,
+  .ev:only-child {
+    grid-template-columns: 30% minmax(0, 1fr);
+    gap: 0.9rem;
   }
-  .lang-btn {
-    width: 8.1rem;
-  }
-  .count-cell {
-    min-height: 7.6rem;
+  .host-main .calls .btn {
+    flex-basis: 100%;
   }
   .dock a {
-    padding-inline: 0.42rem;
+    padding-inline: 0.4rem;
   }
 }

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
 
-/* Design tokens: one Rajasthani palette shared with art/lib.mjs */
+/* Design tokens: maroon, ivory and antique gold */
 @theme static {
   --color-canvas: #fdf4e0;
   --color-surface: #f8dcc8;
@@ -39,6 +39,9 @@
   --c-green: #4f7030;
   --c-green-d: #2c4520;
   --c-green-l: #93b257;
+  --c-gold-dd: #7d5210; /* gold text on ivory, 6:1 */
+  --c-night: #150a10;
+  --c-rose: #f6e4d8;
   --c-khadi: #fdf4e0;
   --c-khadi-2: #f3e0b6;
   --c-ink: #2a0910;
@@ -52,9 +55,9 @@
   --t-lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.5rem); /* 18 → 24 */
   --t-body: clamp(1.0625rem, 1.03rem + 0.19vw, 1.25rem); /* 17 → 20 */
   --t-small: clamp(1rem, 0.98rem + 0.1vw, 1.125rem); /* 16 → 18 */
-  --s-sec: clamp(5rem, 4rem + 5vw, 10rem);
-  --gutter: clamp(1rem, 0.7rem + 1.5vw, 2.5rem);
-  --site: 80rem;
+  --s-sec: clamp(3.75rem, 2.7rem + 5vw, 9rem);
+  --gutter: clamp(1.125rem, 0.75rem + 1.9vw, 3.5rem);
+  --site: 84rem;
 }
 
 @layer base {

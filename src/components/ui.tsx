@@ -1,48 +1,40 @@
-/* eslint-disable @next/next/no-img-element -- decorative SVG needs no image optimiser */
 "use client";
 
-import {
-  useRef,
-  type CSSProperties,
-  type ElementType,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import Image from "next/image";
+import { useRef, type ReactNode, type RefObject } from "react";
 import { gsap, mq, ScrollTrigger, SplitText } from "@/lib/gsap";
-import sizes from "@/lib/art-sizes.json";
 import { useLazyGSAP } from "@/lib/lazy-motion";
 
-/** Decorative illustration from /public/art. SVG needs no image optimiser. */
-export function Art({
+/** Photo that fills its (positioned, clipped) parent. Sources and licences: docs/image-licenses.md */
+export function Photo({
   name,
-  className,
-  style,
-  eager,
-  w,
-  h,
+  alt = "",
+  sizes,
+  className = "",
+  eager = false,
+  first = false,
 }: {
   name: string;
+  alt?: string;
+  /** vw or vh only: the preload scanner misreads svh and downloads the photo twice */
+  sizes: string;
   className?: string;
-  style?: CSSProperties;
+  /** on screen (or just behind the curtain) at load */
   eager?: boolean;
-  w?: number;
-  h?: number;
+  /** the largest thing in the first paint: exactly one photo */
+  first?: boolean;
 }) {
-  const pair = (sizes as Record<string, number[]>)[name];
   return (
-    <img
-      srcSet={pair ? `/art/${name}-sm.webp ${pair[0]}w, /art/${name}.webp ${pair[1]}w` : undefined}
-      sizes={pair ? "(max-width: 767px) 100px, 2000px" : undefined}
-      fetchPriority={eager ? "low" : undefined}
-      src={`/art/${name}.${name.startsWith("mandala") ? "svg" : "webp"}`}
-      alt=""
-      aria-hidden="true"
-      className={className}
-      style={style}
-      width={w}
-      height={h}
-      loading={eager ? "eager" : "lazy"}
-      decoding="async"
+    <Image
+      src={`/images/${name}.jpg`}
+      alt={alt}
+      fill
+      sizes={sizes}
+      quality={75}
+      className={`photo ${className}`}
+      loading={eager || first ? "eager" : "lazy"}
+      decoding={first ? "sync" : "async"}
+      fetchPriority={first ? "high" : eager ? "low" : undefined}
       draggable={false}
     />
   );
@@ -50,8 +42,7 @@ export function Art({
 
 /**
  * Shared scroll reveals for one section:
- *  [data-title] words rise one by one · [data-r] items rise in batches · [data-pop] emblems pop and settle
- *  [data-spin] slow scroll rotation · [data-drift="80"] vertical parallax in px
+ *  [data-title] words rise one by one · [data-r] items rise in batches · [data-zoom] photo settles as it passes
  */
 export function useReveals(scope: RefObject<HTMLElement | null>) {
   useLazyGSAP(() => {
@@ -60,58 +51,35 @@ export function useReveals(scope: RefObject<HTMLElement | null>) {
       q("[data-title]").forEach((el) => {
         const split = SplitText.create(el, { type: "words", aria: "auto" });
         gsap.from(split.words, {
-          yPercent: 70,
-          rotation: 5,
+          yPercent: 60,
           opacity: 0,
-          duration: 1.1,
+          duration: 1,
           stagger: 0.07,
-          transformOrigin: "0% 100%",
-          scrollTrigger: { trigger: el, start: "top 86%" },
+          scrollTrigger: { trigger: el, start: "top 88%" },
         });
       });
       const items = q("[data-r]");
-      gsap.set(items, { y: 46, opacity: 0 });
-      ScrollTrigger.batch(items, {
-        start: "top 90%",
-        once: true,
-        onEnter: (els) =>
-          gsap.to(els, { y: 0, opacity: 1, duration: 1.1, stagger: 0.09, overwrite: true }),
-      });
-      q("[data-pop]").forEach((el) => {
-        gsap.from(el, {
-          scale: 0.5,
-          rotation: -14,
-          opacity: 0,
-          duration: 1.2,
-          ease: "back.out(1.7)",
-          scrollTrigger: { trigger: el, start: "top 90%" },
+      if (items.length) {
+        gsap.set(items, { y: 28, opacity: 0 });
+        ScrollTrigger.batch(items, {
+          start: "top 92%",
+          once: true,
+          onEnter: (els) =>
+            gsap.to(els, { y: 0, opacity: 1, duration: 0.9, stagger: 0.07, overwrite: true }),
         });
-      });
-      q("[data-spin]").forEach((el) => {
-        gsap.to(el, {
-          rotation: Number(el.dataset.spin) || 90,
-          ease: "none",
-          scrollTrigger: {
-            trigger: el.parentElement,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1,
-          },
-        });
-      });
-      q("[data-drift]").forEach((el) => {
-        const d = Number(el.dataset.drift) || 60;
+      }
+      q("[data-zoom]").forEach((el) => {
         gsap.fromTo(
           el,
-          { y: d },
+          { scale: 1.14 },
           {
-            y: -d,
+            scale: 1,
             ease: "none",
             scrollTrigger: {
               trigger: el.parentElement,
               start: "top bottom",
-              end: "bottom top",
-              scrub: 1,
+              end: "bottom 40%",
+              scrub: true,
             },
           },
         );
@@ -123,38 +91,20 @@ export function useReveals(scope: RefObject<HTMLElement | null>) {
 export function Section({
   id,
   className = "",
+  labelledBy,
   children,
-  as: Tag = "section",
 }: {
   id?: string;
   className?: string;
+  labelledBy?: string;
   children: ReactNode;
-  as?: ElementType;
 }) {
   const ref = useRef<HTMLElement>(null);
   useReveals(ref);
   return (
-    <Tag ref={ref} id={id} className={`sec ${className}`}>
-      {children}
-    </Tag>
-  );
-}
-
-export function Heading({
-  title,
-  sub,
-  className = "",
-}: {
-  title: string;
-  sub?: string;
-  className?: string;
-}) {
-  return (
-    <header className={`head ${className}`}>
-      <Art name="lotus-row" className="head-lotus" w={600} h={120} />
-      <h2 data-title>{title}</h2>
-      {sub ? <p data-r>{sub}</p> : null}
-    </header>
+    <section ref={ref} id={id} className={`sec ${className}`} aria-labelledby={labelledBy}>
+      <div className="wrap">{children}</div>
+    </section>
   );
 }
 
@@ -164,9 +114,9 @@ export const PinIcon = () => (
       d="M12 2.5C7.9 2.5 4.8 5.6 4.8 9.6c0 5 7.2 11.9 7.2 11.9s7.2-6.9 7.2-11.9c0-4-3.1-7.1-7.2-7.1Z"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="1.6"
     />
-    <circle cx="12" cy="9.6" r="2.6" fill="currentColor" />
+    <circle cx="12" cy="9.6" r="2.4" fill="currentColor" />
   </svg>
 );
 export const CalIcon = () => (
@@ -176,10 +126,21 @@ export const CalIcon = () => (
     aria-hidden="true"
     fill="none"
     stroke="currentColor"
-    strokeWidth="1.8"
+    strokeWidth="1.6"
     strokeLinecap="round"
   >
     <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
     <path d="M3.5 10h17M8 2.8V6.6M16 2.8V6.6M12 13v4.6M9.7 15.3h4.6" />
+  </svg>
+);
+export const PhoneIcon = () => (
+  <svg viewBox="0 0 24 24" className="ico" aria-hidden="true">
+    <path
+      d="M6.2 3.5h3l1.5 4.2-2 1.5a12 12 0 0 0 6.1 6.1l1.5-2 4.2 1.5v3a2.2 2.2 0 0 1-2.4 2.2C10.900 19.400 4.600 13.100 4 5.900A2.200 2.200 0 0 1 6.200 3.500Z"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
   </svg>
 );

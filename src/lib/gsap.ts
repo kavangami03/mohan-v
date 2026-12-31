@@ -4,20 +4,11 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
-import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { CustomEase } from "gsap/CustomEase";
 import { useGSAP as useGSAPBase } from "@gsap/react";
 
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(
-    useGSAPBase,
-    ScrollTrigger,
-    SplitText,
-    DrawSVGPlugin,
-    MotionPathPlugin,
-    CustomEase,
-  );
+  gsap.registerPlugin(useGSAPBase, ScrollTrigger, SplitText, CustomEase);
   CustomEase.create("site.out", "0.16, 1, 0.3, 1");
   CustomEase.create("site.inOut", "0.85, 0, 0.15, 1");
   CustomEase.create("door", "0.7, 0, 0.18, 1");

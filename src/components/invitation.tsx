@@ -1,27 +1,32 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Petals } from "@/components/fx/petals";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { Gate } from "@/components/gate/gate";
 import { useInvite } from "@/components/providers/invite";
-import { Closing, Family, Rsvp, Venues } from "@/components/sections/closing";
 import { Hero } from "@/components/sections/hero";
-import { Countdown, Couple, Invocation, Letter } from "@/components/sections/opening";
-import { PROGRAMME } from "@/components/sections/programme";
 import { ui, wedding } from "@/content/wedding";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
-const SECTIONS = [
-  Invocation,
-  Letter,
-  Couple,
-  Countdown,
-  ...PROGRAMME,
-  Venues,
-  Family,
-  Rsvp,
-  Closing,
-];
+/** The sections below the hero are fetched while the guest reads the curtain, not before it paints */
+function useSections() {
+  const [sections, setSections] = useState<ComponentType[]>([]);
+  useEffect(() => {
+    let alive = true;
+    const load = (triesLeft: number) =>
+      void import("@/components/sections").then(
+        (m) => alive && setSections(m.SECTIONS),
+        () => alive && triesLeft > 0 && setTimeout(load, 1500, triesLeft - 1),
+      );
+    const start = () => load(5);
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      alive = false;
+      window.removeEventListener("load", start);
+    };
+  }, []);
+  return sections;
+}
 
 /** After the doors open, one section mounts per idle moment, so nothing ever blocks the first scroll */
 function useStaggeredMount(total: number, go: boolean) {
@@ -41,7 +46,8 @@ function useStaggeredMount(total: number, go: boolean) {
 
 export function Invitation() {
   const { lang, opened } = useInvite();
-  const mounted = useStaggeredMount(SECTIONS.length, opened);
+  const sections = useSections();
+  const mounted = useStaggeredMount(sections.length, opened);
 
   // Text height changes with language and font loading: re-measure scroll positions
   useEffect(() => {
@@ -58,42 +64,32 @@ export function Invitation() {
   return (
     <>
       <Gate />
-      <Petals />
       <TopBar />
       <main key={lang} inert={!opened}>
         <Hero />
-        {SECTIONS.slice(0, mounted).map((Part, i) => (
+        {sections.slice(0, mounted).map((Part, i) => (
           <Part key={i} />
         ))}
       </main>
-      {mounted === SECTIONS.length ? <Dock /> : null}
+      {mounted > 0 && mounted === sections.length ? <Dock /> : null}
     </>
   );
 }
 
 function TopBar() {
-  const { lang, setLang, opened, t } = useInvite();
+  const { lang, setLang, opened } = useInvite();
   return (
     <div className="bar" inert={!opened}>
-      <a
-        href="#top"
-        className="bar-mark"
-        aria-label={`${wedding.couple.groom.name[lang]} ${ui.weds[lang]} ${wedding.couple.bride.name[lang]}`}
+      <MusicButton />
+      <button
+        type="button"
+        className="bar-btn"
+        lang={lang === "en" ? "hi" : "en"}
+        onClick={() => setLang(lang === "en" ? "hi" : "en")}
+        aria-label={ui.switchTo[lang]}
       >
-        {t(wedding.couple.initials)}
-      </a>
-      <div className="bar-right">
-        <MusicButton />
-        <button
-          type="button"
-          className="bar-btn lang"
-          lang={lang === "en" ? "hi" : "en"}
-          onClick={() => setLang(lang === "en" ? "hi" : "en")}
-          aria-label={ui.switchTo[lang]}
-        >
-          {lang === "en" ? "हिन्दी" : "English"}
-        </button>
-      </div>
+        {lang === "en" ? "हिन्दी" : "English"}
+      </button>
     </div>
   );
 }
@@ -157,40 +153,37 @@ function MusicButton() {
   );
 }
 
-/** Quick links, shown once the guest has walked past the hero */
+const LINKS = ["invitation", "programme", "venues", "host"];
+
+/** Quick links, shown once the guest has walked past the hero. The section on screen is marked. */
 function Dock() {
-  const { lang } = useInvite();
-  const ref = useRef<HTMLElement>(null);
+  const { lang, t } = useInvite();
   const [show, setShow] = useState(false);
+  const [here, setHere] = useState("");
   useGSAP(
     () => {
       ScrollTrigger.create({
-        trigger: "#letter",
-        start: "top 80%",
-        end: "max",
+        trigger: "#invitation",
+        start: "top 60%",
+        endTrigger: ".end",
+        end: "top 70%",
         onToggle: (s) => setShow(s.isActive),
       });
-      ScrollTrigger.create({
-        trigger: ".end",
-        start: "top 55%",
-        end: "max",
-        onEnter: () => setShow(false),
-        onLeaveBack: () => setShow(true),
-      });
+      LINKS.forEach((id) =>
+        ScrollTrigger.create({
+          trigger: `#${id}`,
+          start: "top 50%",
+          end: "bottom 50%",
+          onToggle: (s) => setHere((old) => (s.isActive ? id : old === id ? "" : old)),
+        }),
+      );
     },
     { dependencies: [lang] },
   );
-  const links = ["#couple", "#programme", "#venues", "#rsvp"];
   return (
-    <nav
-      ref={ref}
-      className="dock"
-      data-show={show}
-      inert={!show}
-      aria-label={lang === "en" ? "Quick links" : "त्वरित लिंक"}
-    >
-      {links.map((href, i) => (
-        <a key={href} href={href}>
+    <nav className="dock" data-show={show} inert={!show} aria-label={t(ui.quickLinks)}>
+      {LINKS.map((id, i) => (
+        <a key={id} href={`#${id}`} aria-current={here === id ? "location" : undefined}>
           {ui.nav[lang][i]}
         </a>
       ))}

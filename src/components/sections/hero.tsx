@@ -1,81 +1,34 @@
 "use client";
 
 import { useRef } from "react";
-import { Garland } from "@/components/fx/garland";
-import { Lake, lake } from "@/components/fx/lake";
 import { useInvite } from "@/components/providers/invite";
-import { Art } from "@/components/ui";
+import { Photo } from "@/components/ui";
 import { ui, wedding } from "@/content/wedding";
 import { fmtDate, fmtWeekday } from "@/lib/format";
 import { gsap, mq, useGSAP } from "@/lib/gsap";
-import { pauseOffscreen } from "@/lib/lazy-motion";
 
-/** Lake palace seen through a baradari. Scrolling walks you through the arch and across the water. */
+/** Two hands joined under falling rice: the photograph carries the scene, the names carry the page */
 export function Hero() {
   const { t, lang, opened } = useInvite();
   const root = useRef<HTMLElement>(null);
   const { groom, bride } = wedding.couple;
 
-  useGSAP(
-    () => {
-      const q = gsap.utils.selector(root);
-      gsap.matchMedia().add(mq.motion, () => {
-        pauseOffscreen(root.current!);
-
-        gsap
-          .timeline({
-            defaults: { ease: "none" },
-            scrollTrigger: {
-              trigger: root.current,
-              start: "top top",
-              end: "bottom bottom",
-              scrub: 1.3,
-              invalidateOnRefresh: true,
-            },
-          })
-          .to(q(".hero-hint"), { autoAlpha: 0, duration: 0.08 }, 0)
-          .to(q(".hero-front"), { scale: 2.9, duration: 0.62, ease: "power1.in" }, 0)
-          .to(q(".hero-front"), { autoAlpha: 0, duration: 0.16 }, 0.46)
-          .to(
-            q(".hero-names"),
-            { y: () => window.innerHeight * -0.16, autoAlpha: 0, duration: 0.36 },
-            0.1,
-          )
-          .to(q(".hero-sun"), { y: () => window.innerHeight * -0.05, scale: 1.22, duration: 1 }, 0)
-          .to(q(".hero-hills"), { y: () => window.innerHeight * 0.03, scale: 1.06, duration: 1 }, 0)
-          .to(q(".hero-city"), { y: () => window.innerHeight * 0.02, scale: 1.16, duration: 1 }, 0)
-          .to(q(".hero-palace"), { scale: 1.3, duration: 1 }, 0)
-          .fromTo(lake, { scale: 1 }, { scale: 1.3, duration: 1 }, 0)
-          .fromTo(
-            q(".hero-boat"),
-            { xPercent: -50, x: () => window.innerWidth * -0.7 },
-            { x: () => window.innerWidth * 0.64, duration: 1 },
-            0,
-          )
-          .fromTo(
-            q(".hero-welcome"),
-            { autoAlpha: 0, y: 60, scale: 0.9 },
-            { autoAlpha: 1, y: 0, scale: 1, duration: 0.24, ease: "power2.out" },
-            0.5,
-          );
-      });
-    },
-    { scope: root },
-  );
-
-  // When the doors finish opening the scene settles into place
+  // The photo settles while the curtain parts, then drifts slower than the page on scroll
   useGSAP(
     () => {
       if (!opened) return;
       const q = gsap.utils.selector(root);
       gsap.matchMedia().add(mq.motion, () => {
-        gsap.from(q(".hero-scene"), { scale: 1.08, duration: 2, ease: "site.out" });
-        gsap.from(q(".hero-names > *"), { y: 34, duration: 1.2, stagger: 0.1 });
-        gsap.from(q(".hero-peacock"), {
-          xPercent: (i) => (i ? 60 : -60),
-          autoAlpha: 0,
-          duration: 1.4,
-          delay: 0.2,
+        gsap.from(q(".hero-in > *"), { y: 26, duration: 1.2, stagger: 0.09 });
+        gsap.to(q(".hero-photo"), {
+          yPercent: 14,
+          ease: "none",
+          scrollTrigger: {
+            trigger: root.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
         });
       });
     },
@@ -83,66 +36,29 @@ export function Hero() {
   );
 
   return (
-    <section
-      ref={root}
-      className="hero"
-      id="top"
-      aria-label={`${t(groom.name)} ${t(ui.weds)} ${t(bride.name)}`}
-    >
-      <div className="hero-sticky">
-        <div className="hero-scene">
-          <Art name="birds" className="hero-birds" eager w={400} h={160} />
-          <div className="hero-sun">
-            <Art name="sun-rays" className="hero-rays" eager w={800} h={800} />
-            <Art name="name-plate" className="hero-disc" eager w={600} h={600} />
-          </div>
-          <Art name="hero-hills" className="hero-hills" eager w={2400} h={600} />
-          <Art name="hero-city" className="hero-city" eager w={2400} h={640} />
-          <div className="hero-haze" aria-hidden="true" />
-          <div className="hero-lake">
-            <Lake />
-          </div>
-          <Art name="hero-palace" className="hero-palace" eager w={1900} h={970} />
-          <div className="hero-boat">
-            <Art name="boat" eager w={680} h={300} />
-          </div>
-        </div>
-
-        <div className="hero-names">
-          <p className="hero-ganesh" lang="hi">
-            {ui.ganesh.hi}
-          </p>
-          <h1>
-            <span>{t(groom.name)}</span>
-            <em>{t(ui.weds)}</em>
-            <span>{t(bride.name)}</span>
-          </h1>
-          <p className="hero-date">
+    <section ref={root} className="hero" id="top">
+      <div className="hero-photo">
+        <Photo name="hero-hands" sizes="(max-aspect-ratio: 4/5) 80vh, 100vw" eager />
+      </div>
+      <div className="hero-in">
+        <p className="hero-ganesh">{t(ui.ganesh)}</p>
+        <h1>
+          <span>{t(groom.name)}</span> <em>{t(ui.weds)}</em> <span>{t(bride.name)}</span>
+        </h1>
+        <p className="hero-when">
+          <span>
             {fmtWeekday(wedding.muhurat.start, lang)}, {fmtDate(wedding.muhurat.start, lang)}
-          </p>
-          <p className="hero-city-name">{t(wedding.muhurat.city)}</p>
-        </div>
-
-        <div className="hero-welcome">
-          <p className="hero-padharo">{t(ui.padharo)}</p>
-          <p className="hero-padharo-sub">{t(ui.padharoSub)}</p>
-        </div>
-
-        <div className="hero-front" aria-hidden="true">
-          <div className="hero-arch wide" />
-          <div className="hero-arch tall" />
-          <div className="hero-floor" />
-          <Garland mode="hang" className="hero-mala a" />
-          <Garland mode="hang" className="hero-mala b" />
-          <Garland className="hero-toran" swag={900} sag={0.1} min={1} bead={11} />
-          <Art name="peacock" className="hero-peacock l" eager w={700} h={1080} />
-          <Art name="peacock" className="hero-peacock r" eager w={700} h={1080} />
-        </div>
-
-        <p className="hero-hint">
-          {t(ui.scroll)}
-          <i />
+          </span>
+          <span>{t(wedding.muhurat.city)}</span>
         </p>
+      </div>
+      <div className="hero-cta">
+        <a className="btn gold" href="#programme">
+          {t(ui.programme)}
+        </a>
+        <a className="btn line" href="#venues">
+          {t(ui.venues)}
+        </a>
       </div>
     </section>
   );
